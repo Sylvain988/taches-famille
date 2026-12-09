@@ -450,7 +450,7 @@ function config(){
 }
 async function load(){
   const {data,error}=await sb.from("log").select("*").gte("at",since()).order("at",{ascending:false}).limit(1000);
-  if(error){setSync(false,"Hors ligne");banner("Les données ne sont pas joignables pour l'instant. Vérifie la connexion internet.");return}
+  if(error){setSync(false,"Hors ligne");banner("Les données ne sont pas joignables pour l'instant. Détail : "+(error.code||"")+" "+(error.message||""));return}
   entries=data;live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();
 }
 let reloadT=null;const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(load,300)};
