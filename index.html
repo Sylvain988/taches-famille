@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tâches">
+<meta name="theme-color" content="#1d43c9">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Enfants de Elodie Sylvain · Tâches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, direct, pour enfants et parents, zéro texte inutile
+   IDEA: le tableau aimanté du frigo, avec un gros aimant par enfant
+   PICTURE: les cartes de tâche elles-mêmes, nom de l'enfant en très grand dans sa couleur
+   COLOUR and TYPE: fond blanc chaud, une couleur franche par enfant, Fredoka pour les titres, Nunito pour le texte
+   LAYOUT: tâches à tour de rôle en haut, légumes en grille de 4, onglets en bas façon appli */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#17181c);--card:light-dark(#ffffff,#22242a);--ink:light-dark(#1d1f24,#f3f1ec);--mute:light-dark(#6b6e76,#a3a6ad);--line:light-dark(#ece6db,#33363d);--bad:#d6333f;--ok:#16a06b;
+--c0:#e5484d;--c1:#7c5cd6;--c2:#0f9d8a;--c3:#e8930c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,.big,.tab,.btn{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button,label{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,label.btn:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px)}
+.hero{background:radial-gradient(120% 90% at 85% 10%,#3f74ff 0,#1d43c9 45%,#132f8f 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -70px -10%;height:110px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hwrap{max-width:1100px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) max(4vw,14px) 56px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center;position:relative;z-index:1}
+.kick{font:600 17px Fredoka;opacity:.85;letter-spacing:.01em}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.02;margin:6px 0 8px;text-wrap:balance}
+.today{font-weight:800;opacity:.9}.today::first-letter{text-transform:uppercase}
+.fam{opacity:0;transition:opacity .4s}.fam.ok{opacity:1}.fam{width:100%;max-height:250px;aspect-ratio:4/3;object-fit:cover;border-radius:22px;border:8px solid #fff;box-shadow:0 24px 40px -18px rgba(0,0,0,.6);transform:rotate(2deg);background:#fff}
+.pin{position:absolute;top:-14px;left:50%;width:34px;height:34px;border-radius:50%;background:var(--c0);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.35);transform:translateX(-50%)}
+.photo{position:relative}
+.famadd{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;border:3px dashed rgba(255,255,255,.7);border-radius:22px;font:600 20px Fredoka;cursor:pointer;background:rgba(255,255,255,.08)}
+.famadd[hidden]{display:none}.famadd input{position:absolute;width:1px;height:1px;opacity:0}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.kids span{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px 6px 6px;font-weight:800}
+.kids b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px Fredoka;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.sync{font-size:14px;display:flex;align-items:center;gap:6px;opacity:.85}
+.sync i{width:10px;height:10px;border-radius:50%;background:#bbb;display:inline-block}
+.sync.on i{background:#4ade80}
+@media(max-width:760px){.hwrap{grid-template-columns:1fr;gap:20px;padding-top:20px}.photo{order:-1;max-width:420px;width:88%;margin:8px auto 0}.fam{max-height:none}}
+.banner{background:#fff1d6;color:#5a3d00;border-radius:14px;padding:12px 16px;margin:12px 0;font-weight:700}
+.banner[hidden]{display:none}
+h2{font-size:26px;margin:26px 0 12px}
+.rot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.card .head{display:flex;align-items:center;gap:12px;font-family:Fredoka;font-weight:600;font-size:22px}
+.ico{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--line)}
+.ico svg{width:30px;height:30px}
+.card.tc{color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.16),0 14px 30px -18px rgba(0,0,0,.5)}
+.card.tc .ico{background:rgba(255,255,255,.2);color:#fff}
+.card.tc .turn,.card.tc .last{color:rgba(255,255,255,.85)}
+.card.tc .mag{background:#fff!important}
+.card.tc .queue span{background:rgba(255,255,255,.18);color:#fff}
+.card.tc .queue span.now{background:#fff}
+.card.tc .btn{background:#fff!important;box-shadow:inset 0 -6px 0 rgba(0,0,0,.1)}
+.card.tc .skip{color:rgba(255,255,255,.85)}
+.card.tc .deco{position:absolute;right:-30px;top:-30px;width:150px;height:150px;opacity:.12;color:#fff}
+.card.tc .deco svg{width:100%;height:100%}
+.turn{margin:14px 0 6px;color:var(--mute);font-weight:800;font-size:15px}
+.who{display:flex;align-items:center;gap:14px}
+.mag{width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 34px Fredoka;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 10px -4px rgba(0,0,0,.4)}
+.who .big{font-size:clamp(38px,6vw,54px);font-weight:700;line-height:1}
+.queue{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.queue span{padding:4px 12px;border-radius:99px;font-weight:800;font-size:14px;background:var(--line);color:var(--mute)}
+.queue span.now{color:#fff}
+.last{font-size:14px;color:var(--mute);margin:8px 0 14px;min-height:20px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;width:100%;border-radius:20px;font-size:28px;font-weight:700;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:32px;height:32px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.skip{display:block;margin:12px auto 0;color:var(--mute);font-weight:800;font-size:15px;text-decoration:underline;min-height:44px;padding:0 12px}
+.veg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.veg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kid{position:relative;border-radius:24px;padding:16px 12px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18);cursor:pointer;transition:transform .08s}
+.kid:active{transform:scale(.97)}
+.kid input{position:absolute;width:1px;height:1px;opacity:0}
+.kid .n{font:700 clamp(22px,3vw,30px) Fredoka}
+.kid .s{font-weight:800;font-size:15px;opacity:.95}
+.kid .tick{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.kid .tick svg{width:34px;height:34px}
+.kid.done{filter:saturate(.9)}
+.kid.done .tick{background:#fff}
+.kid img{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #fff}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tab{flex:1;max-width:220px;min-height:56px;border-radius:16px;font-size:18px;font-weight:600;color:var(--mute)}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg)}
+section[hidden]{display:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{min-height:48px;padding:0 18px;border-radius:99px;background:var(--card);font-weight:800;box-shadow:0 1px 0 var(--line)}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.per{font:600 22px Fredoka;flex:1;text-align:center;min-width:180px}
+.find{font:600 clamp(24px,3.4vw,34px)/1.15 Fredoka;margin:18px 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px}
+.bars{display:grid;gap:12px;margin:10px 0 24px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;align-items:center;gap:10px;font-weight:800}
+.bar .tr{height:30px;border-radius:10px;background:var(--line);overflow:hidden;display:flex}
+.bar .tr b{display:block;height:100%}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:20px;overflow:hidden}
+th,td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--mute)}
+td.bad{color:var(--bad);font-weight:800}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.day{margin:22px 0 8px;font:600 20px Fredoka}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.row img,.row .ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--line);cursor:zoom-in}
+.row .ph{cursor:default;display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
+.row .t{flex:1}
+.row .t b{font-family:Fredoka;font-size:19px}
+.row .t div{color:var(--mute);font-size:14px}
+.row .x{min-width:44px;min-height:44px;border-radius:12px;color:var(--mute);font-size:22px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--bad);color:#fff;font-size:13px;font-weight:800}
+.ov{position:fixed;inset:0;background:rgba(10,10,14,.55);display:grid;place-items:end center;z-index:10;padding:12px}
+.ov[hidden]{display:none}
+.sheet{background:var(--card);width:min(560px,100%);border-radius:28px;padding:20px;max-height:94vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:26px}
+.sheet .pv{width:100%;max-height:38vh;object-fit:contain;border-radius:18px;background:#000;display:block}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.pick button{border-radius:16px;min-height:64px;font:700 17px Fredoka;background:var(--line);color:var(--ink);border:3px solid transparent}
+.pick button[aria-pressed=true]{color:#fff}
+.note{color:var(--bad);font-weight:800;min-height:22px;margin-bottom:10px}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.acts .no{background:var(--line);color:var(--ink);font-size:20px;box-shadow:none}
+.big-img{max-width:96vw;max-height:88vh;border-radius:16px;place-self:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 14px 12px 20px;border-radius:16px;font-weight:800;display:flex;align-items:center;gap:14px;z-index:20;max-width:92vw}
+.toast[hidden]{display:none}
+.toast button{background:var(--bg);color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font-weight:800}
+.empty{color:var(--mute);padding:20px 0}
+@media(prefers-reduced-motion:reduce){.btn,.kid{transition:none}}
+@media(max-width:520px){.bar{grid-template-columns:84px minmax(0,1fr) 36px}.mag{width:58px;height:58px;font-size:28px}th,td{padding:10px 6px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hwrap">
+  <div>
+    <div class="kick">Les tâches de la maison</div>
+    <h1>Enfants de Elodie Sylvain</h1>
+    <div class="today" id="today"></div>
+    <div class="kids" id="kids"></div>
+    <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
+  </div>
+  <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
+</div></header>
+<div class="wrap">
+  <div class="banner" id="banner" hidden></div>
+
+  <section id="v-taches">
+    <h2>À tour de rôle</h2>
+    <div class="rot" id="rot"></div>
+    <h2>Couper les légumes · aujourd'hui</h2>
+    <div class="veg" id="veg"></div>
+  </section>
+
+  <section id="v-stats" hidden>
+    <h2>Statistiques</h2>
+    <div class="seg">
+      <button class="pill" id="pw" aria-pressed="true">Semaine</button>
+      <button class="pill" id="pm" aria-pressed="false">Mois</button>
+      <button class="pill" id="prev" aria-label="Période précédente">‹</button>
+      <div class="per" id="per"></div>
+      <button class="pill" id="next" aria-label="Période suivante">›</button>
+    </div>
+    <div id="statsBody"></div>
+  </section>
+
+  <section id="v-hist" hidden>
+    <h2>Historique et photos</h2>
+    <div id="hist"></div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab" data-v="taches" aria-current="true">Tâches</button>
+  <button class="tab" data-v="stats">Statistiques</button>
+  <button class="tab" data-v="historique">Historique</button>
+</nav>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+<div class="ov" id="zoom" hidden></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Annuler</button></div>
+
+<script src="supabase.js"></script>
+<script>
+{
+const KIDS=["Léonie","Livia","Alissandre","Aurélian"];
+const COL=["var(--c0)","var(--c1)","var(--c2)","var(--c3)"];
+const SVG={
+ vaisselle:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="3"/><path d="M5 10h22"/><circle cx="10" cy="7" r=".8" fill="currentColor"/><circle cx="16" cy="19" r="5"/></svg>',
+ linge:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M11 5l-7 4 3 6 3-1v13h12V14l3 1 3-6-7-4c-1 2-3 3-5 3s-4-1-5-3z"/></svg>',
+ legumes:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L6 27l-1-1 13-15"/><path d="M18 11c1-4 4-6 8-6-1 3-2 5-5 6M20 13c3 0 6 1 7 4-4 1-6 0-8-2"/></svg>',
+ cam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 11h6l2-4h8l2 4h6v15H4z"/><circle cx="16" cy="18" r="5"/></svg>',
+ check:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l6 6 12-13"/></svg>'
+};
+const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"}];
+const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+"h"+pad(d.getMinutes())};
+const fmtDay=d=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const kidIdx=n=>KIDS.indexOf(n);
+
+let sb=null,urls={},entries=[],live=false,canWrite=true,pending=null,mode="week",offset=0,cache={},undoTimer=null;
+const since=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()-1,1).getTime()};
+
+/* ---------- vue Tâches ---------- */
+function turnOf(task){
+  const e=entries.find(x=>x.task===task);
+  if(!e)return 0;
+  const base=e.type==="skip"?kidIdx(e.expected):kidIdx(e.by);
+  return ((base<0?-1:base)+1)%4;
+}
+function lastTxt(task){
+  const e=entries.find(x=>x.task===task);
+  if(!e)return "Pas encore fait";
+  const d=new Date(e.at),t=dkey(d)===dkey(new Date())?"aujourd'hui":fmtDay(d);
+  return e.type==="skip"?`${esc(e.expected)} a passé son tour · ${t} à ${hm(e.at)}`:`Dernière fois : ${esc(e.by)}, ${t} à ${hm(e.at)}`;
+}
+function renderTasks(){
+  $("today").textContent=fmtDay(new Date());
+  $("rot").innerHTML=ROT.map(r=>{
+    const k=turnOf(r.id);
+    const q=[0,1,2,3].map(i=>{const j=(k+i)%4;return `<span class="${i?"":"now"}" style="${i?"":"color:"+COL[k]}">${i?"":"→ "}${KIDS[j]}</span>`}).join("");
+    return `<article class="card tc" style="background:${COL[k]}">
+      <span class="deco">${SVG[r.id]}</span>
+      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>
+      <div class="turn">C'est le tour de</div>
+      <div class="who"><span class="mag" style="color:${COL[k]}">${KIDS[k][0]}</span><span class="big">${KIDS[k]}</span></div>
+      <div class="queue">${q}</div>
+      <div class="last">${lastTxt(r.id)}</div>
+      <label class="btn" style="color:${COL[k]}">${SVG.cam}<span>C'est fait !</span><input type="file" accept="image/*" capture="environment" data-task="${r.id}" data-exp="${k}"></label>
+      <button class="skip" data-skip="${r.id}" data-exp="${k}">${KIDS[k]} passe son tour</button>
+    </article>`}).join("");
+  const td=dkey(new Date());
+  $("kids").innerHTML=KIDS.map((n,i)=>{const c=entries.filter(x=>x.type==="done"&&x.by===n&&x.day===td).length;
+    return `<span><b style="background:${COL[i]}">${n[0]}</b>${n}${c?" · "+c+" ✓":""}</span>`}).join("");
+  $("veg").innerHTML=KIDS.map((n,i)=>{
+    const e=entries.find(x=>x.task==="legumes"&&x.by===n&&x.day===td&&x.type==="done");
+    return e?`<div class="kid done" style="background:${COL[i]}">${e.photo?`<img data-p="${esc(e.photo)}" alt="" data-z="${esc(e.photo)}">`:""}<span class="tick" style="color:${COL[i]}">${SVG.check}</span><span class="n">${n}</span><span class="s">Fait à ${hm(e.at)}</span></div>`
+    :`<label class="kid" style="background:${COL[i]}"><span class="tick">${SVG.legumes}</span><span class="n">${n}</span><span class="s">Toucher pour cocher</span><input type="file" accept="image/*" capture="environment" data-task="legumes" data-exp="${i}"></label>`;
+  }).join("");
+}
+
+/* ---------- photo puis validation ---------- */
+document.addEventListener("change",ev=>{
+  const inp=ev.target;if(!inp.matches('input[type=file]')||!inp.files[0])return;
+  const f=inp.files[0];inp.value="";
+  openSheet(inp.dataset.task,+inp.dataset.exp,f);
+});
+function openSheet(task,exp,file){
+  pending={task,exp,file,by:exp,url:URL.createObjectURL(file)};
+  drawSheet();$("ov").hidden=false;
+}
+function drawSheet(){
+  const p=pending,rot=p.task!=="legumes";
+  const note=rot&&p.by!==p.exp?`C'était le tour de ${KIDS[p.exp]} : ce sera compté comme un tour sauté pour ${KIDS[p.exp]}.`:"";
+  $("sheet").innerHTML=`<h3>${TNAME[p.task]}</h3>
+   <img class="pv" src="${p.url}" alt="Photo de preuve">
+   <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
+   <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
+   <div class="note">${note}</div>
+   <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" style="background:${COL[p.by]}">${SVG.check} Valider</button></div>`;
+}
+$("sheet").addEventListener("click",async ev=>{
+  const b=ev.target.closest("button");if(!b||!pending)return;
+  if(b.dataset.by){
+    if(pending.task==="legumes")pending.exp=+b.dataset.by;
+    pending.by=+b.dataset.by;drawSheet();return;
+  }
+  if(b.id==="sNo"){closeSheet();return}
+  if(b.id==="sOk"){
+    b.disabled=true;b.textContent="Envoi de la photo…";
+    const p=pending;let photo=null;
+    try{if(sb){const blob=await shrink(p.file);const path=`p/${dkey(new Date())}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+      const {error}=await sb.storage.from("preuves").upload(path,blob,{contentType:"image/jpeg"});if(!error)photo=path;else console.warn(error)}}
+    catch(e){console.warn(e)}
+    const now=Date.now();
+    const doc={type:"done",task:p.task,by:KIDS[p.by],expected:KIDS[p.exp],at:now,day:dkey(new Date(now)),photo};
+    const ok=await save(doc,`${KIDS[p.by]} : ${TNAME[p.task]} coché à ${hm(now)}${photo?"":" (sans photo)"}`);
+    if(ok)closeSheet();else{b.disabled=false;b.textContent="Réessayer"}
+  }
+});
+function closeSheet(){if(pending)URL.revokeObjectURL(pending.url);pending=null;$("ov").hidden=true}
+$("ov").addEventListener("click",ev=>{if(ev.target.id==="ov")closeSheet()});
+
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+    const m=1024,s=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(b=>ok(b||file),"image/jpeg",.72));
+  }catch(e){return file}finally{URL.revokeObjectURL(url)}
+}
+
+/* ---------- passer son tour ---------- */
+document.addEventListener("click",ev=>{
+  const s=ev.target.closest("[data-skip]");
+  if(s){
+    const k=+s.dataset.exp,task=s.dataset.skip;
+    $("sheet").innerHTML=`<h3>${KIDS[k]} passe son tour ?</h3><p>${TNAME[task]} : le tour passe à ${KIDS[(k+1)%4]}. Ce sera noté comme un tour sauté pour ${KIDS[k]} dans les statistiques.</p>
+     <div class="acts"><button class="btn no" id="kNo">Non</button><button class="btn" id="kOk" style="background:var(--bad)">Oui, passer</button></div>`;
+    $("ov").hidden=false;
+    $("kNo").onclick=()=>{$("ov").hidden=true};
+    $("kOk").onclick=async()=>{const now=Date.now();
+      const ok=await save({type:"skip",task,by:null,expected:KIDS[k],at:now,day:dkey(new Date(now)),photo:null},`${KIDS[k]} a passé son tour`);
+      if(ok)$("ov").hidden=true};
+    return;
+  }
+  const z=ev.target.closest("[data-z]");
+  if(z){$("zoom").innerHTML=`<img class="big-img" data-p="${esc(z.dataset.z)}" alt="Photo de preuve">`;hydrate();$("zoom").hidden=false;return}
+  const t=ev.target.closest(".tab");if(t){view=t.dataset.v==="historique"?"hist":t.dataset.v;route();return}
+  const x=ev.target.closest("[data-del]");if(x){askDelete(x.dataset.del)}
+});
+$("zoom").addEventListener("click",()=>{$("zoom").hidden=true});
+
+/* ---------- écriture ---------- */
+async function save(doc,msg){
+  if(!sb){toast("Pas de connexion : rien n'a été enregistré.");return false}
+  let res;
+  for(let i=0;i<2;i++){res=await sb.from("log").insert(doc).select("id").single();if(!res.error)break;await new Promise(r=>setTimeout(r,700))}
+  if(res.error){toast("Échec de l'enregistrement, vérifie internet et réessaie.");return false}
+  const id=res.data.id;
+  if(!entries.some(x=>x.id===id)){entries.unshift({...doc,id});renderAll()}
+  toast(msg,id);return true;
+}
+function toast(msg,id){
+  $("tmsg").textContent=msg;$("tundo").hidden=!id;$("toast").hidden=false;
+  $("tundo").onclick=async()=>{$("toast").hidden=true;await del(id)};
+  clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$("toast").hidden=true},id?8000:4500);
+}
+async function del(id){
+  const e=entries.find(x=>x.id===id);
+  const {error}=await sb.from("log").delete().eq("id",id);
+  if(error){toast("Impossible d'effacer, réessaie.");return}
+  if(e&&e.photo)sb.storage.from("preuves").remove([e.photo]).catch(()=>{});
+  entries=entries.filter(x=>x.id!==id);cache={};renderAll()
+}
+function askDelete(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  $("sheet").innerHTML=`<h3>Effacer cette ligne ?</h3><p>${esc(e.type==="skip"?e.expected+" a passé son tour":e.by+" · "+TNAME[e.task])}, ${esc(fmtDay(new Date(e.at)))} à ${hm(e.at)}.</p>
+   <div class="acts"><button class="btn no" id="dNo">Garder</button><button class="btn" id="dOk" style="background:var(--bad)">Effacer</button></div>`;
+  $("ov").hidden=false;$("dNo").onclick=()=>{$("ov").hidden=true};
+  $("dOk").onclick=async()=>{$("ov").hidden=true;await del(id)};
+}
+
+/* ---------- statistiques ---------- */
+function period(){
+  const n=new Date();
+  if(mode==="week"){const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)+7*offset);const e=new Date(d.getFullYear(),d.getMonth(),d.getDate()+7);
+    const last=new Date(e.getTime()-864e5);
+    return {s:d.getTime(),e:e.getTime(),label:`Semaine du ${d.getDate()} ${d.toLocaleDateString("fr-FR",{month:"short"})} au ${last.getDate()} ${last.toLocaleDateString("fr-FR",{month:"short"})}`}}
+  const d=new Date(n.getFullYear(),n.getMonth()+offset,1),e=new Date(d.getFullYear(),d.getMonth()+1,1);
+  const l=d.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  return {s:d.getTime(),e:e.getTime(),label:l[0].toUpperCase()+l.slice(1)};
+}
+async function periodEntries(p){
+  if(p.s>=since())return entries.filter(x=>x.at>=p.s&&x.at<p.e);
+  const k=p.s+"-"+p.e;if(cache[k])return cache[k];
+  if(!sb)return [];
+  const {data,error}=await sb.from("log").select("*").gte("at",p.s).lt("at",p.e).order("at",{ascending:false}).limit(2000);
+  if(error)return [];cache[k]=data;return data
+}
+async function renderStats(){
+  const p=period();$("per").textContent=p.label;$("next").disabled=offset>=0;$("next").style.opacity=offset>=0?.35:1;
+  const list=await periodEntries(p);
+  const first=entries.length?Math.min(...entries.map(x=>x.at)):Date.now();
+  const firstDay=new Date(first);firstDay.setHours(0,0,0,0);
+  const end=Math.min(p.e,new Date().setHours(0,0,0,0));
+  const days=[];for(let d=new Date(Math.max(p.s,firstDay.getTime()));d.getTime()<end;d.setDate(d.getDate()+1))days.push(dkey(d));
+  const st=KIDS.map(n=>{
+    const mine=list.filter(x=>x.type==="done"&&x.by===n);
+    const vegDays=new Set(mine.filter(x=>x.task==="legumes").map(x=>x.day));
+    return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
+      legumes:vegDays.size,oubli:days.filter(d=>!vegDays.has(d)).length,
+      saute:list.filter(x=>x.task!=="legumes"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
+  st.forEach(s=>s.total=s.vaisselle+s.linge+s.legumes);
+  const worst=[...st].sort((a,b)=>b.saute-a.saute)[0];
+  const max=Math.max(1,...st.map(s=>s.total));
+  const find=!list.length?"Rien d'enregistré sur cette période."
+    :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
+    :"Personne n'a sauté son tour. Bravo !";
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + jours de légumes).</p>
+   <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${s.total}</span></div>`).join("")}</div>
+   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
+   <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place.</p>`;
+}
+$("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
+$("pm").onclick=()=>{mode="month";offset=0;$("pm").setAttribute("aria-pressed",true);$("pw").setAttribute("aria-pressed",false);renderStats()};
+$("prev").onclick=()=>{offset--;renderStats()};
+$("next").onclick=()=>{if(offset<0){offset++;renderStats()}};
+
+/* ---------- historique ---------- */
+function renderHist(){
+  if(!entries.length){$("hist").innerHTML=`<p class="empty">Rien pour l'instant. Les tâches cochées apparaîtront ici avec leur photo.</p>`;return}
+  let out="",cur="";
+  for(const e of entries.slice(0,300)){
+    const d=new Date(e.at),k=dkey(d);
+    if(k!==cur){cur=k;out+=`<div class="day">${esc(fmtDay(d))}</div>`}
+    const i=kidIdx(e.type==="skip"?e.expected:e.by);
+    out+=`<div class="row">${e.photo?`<img data-p="${esc(e.photo)}" alt="Photo" data-z="${esc(e.photo)}">`:`<span class="ph">${e.type==="skip"?"":"sans photo"}</span>`}
+     <div class="t"><b style="color:${COL[i]||"inherit"}">${esc(e.type==="skip"?e.expected:e.by)}</b> ${e.type==="skip"?'<span class="tag">tour sauté</span>':""}
+     <div>${TNAME[e.task]||esc(e.task)} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div>
+     <button class="x" data-del="${esc(e.id)}" aria-label="Effacer">×</button></div>`;
+  }
+  $("hist").innerHTML=out;
+}
+
+/* ---------- navigation ---------- */
+let view="taches";
+function route(){
+  const v=view;
+  ["taches","stats","hist"].forEach(x=>$("v-"+x).hidden=x!==v);
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",(t.dataset.v==="historique"?"hist":t.dataset.v)===v));
+  if(v==="stats")renderStats();scrollTo(0,0);
+}
+function renderAll(){renderTasks();renderHist();if(!$("v-stats").hidden)renderStats();hydrate()}
+/* photos privées : liens signés temporaires */
+async function hydrate(){
+  const imgs=[...document.querySelectorAll("img[data-p]")];
+  const miss=[...new Set(imgs.map(i=>i.dataset.p).filter(p=>!urls[p]))];
+  if(miss.length&&sb){const {data}=await sb.storage.from("preuves").createSignedUrls(miss,60*60*12);
+    (data||[]).forEach(d=>{if(d.signedUrl&&!d.error)urls[d.path]=d.signedUrl})}
+  document.querySelectorAll("img[data-p]").forEach(i=>{const u=urls[i.dataset.p];if(u&&i.src!==u)i.src=u});
+}
+
+/* ---------- démarrage ---------- */
+renderAll();route();
+let lastDay=dkey(new Date());
+setInterval(()=>{const k=dkey(new Date());if(k!==lastDay){lastDay=k;renderAll()}},60000);
+function setSync(on,txt){$("sync").className="sync"+(on?" on":"");$("sync").lastElementChild.textContent=txt}
+function banner(t){$("banner").textContent=t;$("banner").hidden=!t}
+function config(){
+  const h=new URLSearchParams(location.hash.slice(1));let u=h.get("u"),k=h.get("k");
+  if(u&&k){try{localStorage.setItem("famcfg",JSON.stringify({u,k}))}catch(e){}return {u,k}}
+  try{return JSON.parse(localStorage.getItem("famcfg")||"null")}catch(e){return null}
+}
+async function load(){
+  const {data,error}=await sb.from("log").select("*").gte("at",since()).order("at",{ascending:false}).limit(1000);
+  if(error){setSync(false,"Hors ligne");banner("Les données ne sont pas joignables pour l'instant. Vérifie la connexion internet.");return}
+  entries=data;live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();
+}
+let reloadT=null;const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(load,300)};
+(()=>{
+  const c=config();
+  if(!c||!/^[a-z0-9]{10,40}$/.test(c.u)){setSync(false,"Non configuré");banner("Ouvre cette application avec le lien familial complet.");return}
+  if(!window.supabase){setSync(false,"Hors ligne");banner("Impossible de charger l'application. Vérifie la connexion internet.");return}
+  sb=window.supabase.createClient(`https://${c.u}.supabase.co`,c.k,{auth:{persistSession:false,autoRefreshToken:false}});
+  load();
+  sb.channel("log").on("postgres_changes",{event:"*",schema:"public",table:"log"},soon).subscribe();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+  setInterval(()=>{if(!document.hidden)load()},60000);
+  showFam();
+})();
+function showFam(){
+  sb.storage.from("preuves").createSignedUrl("famille.jpg",60*60*24*7).then(({data})=>{
+    if(data&&data.signedUrl){const f=$("fam");f.onload=()=>{f.classList.add("ok");$("famadd").hidden=true};f.onerror=()=>{$("famadd").hidden=false};f.src=data.signedUrl}
+    else $("famadd").hidden=false});
+}
+$("famin").addEventListener("change",async ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f||!sb)return;
+  $("famadd").firstChild.textContent="Envoi…";
+  const blob=await shrink(f);
+  const {error}=await sb.storage.from("preuves").upload("famille.jpg",blob,{contentType:"image/jpeg"});
+  if(error){$("famadd").firstChild.textContent="Échec, toucher pour réessayer";return}
+  showFam();
+});
+(()=>{
+})();
+}
+</script>
+</body>
+</html>
