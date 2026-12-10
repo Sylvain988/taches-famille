@@ -65,6 +65,15 @@ h2{font-size:26px;margin:26px 0 12px}
 .card.tc .skip{color:rgba(255,255,255,.85)}
 .card.tc .deco{position:absolute;right:-30px;top:-30px;width:150px;height:150px;opacity:.12;color:#fff}
 .card.tc .deco svg{width:100%;height:100%}
+.nala{position:absolute;right:14px;top:14px;width:104px;height:104px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);transform:rotate(4deg)}
+.dbl{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.22);font-weight:800;font-size:14px}
+.solo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.solo button{border-radius:16px;min-height:64px;font:700 17px/1.15 Fredoka;background:var(--line);color:var(--ink);padding:6px}
+.solo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.solo small{display:block;font:800 13px Nunito;opacity:.8}
+.card.nl{grid-column:1/-1}
+@media(min-width:900px){.card.nl .nala{width:210px;height:210px;right:36px;top:50%;margin-top:-150px;border-width:8px}.card.nl .btn,.card.nl .last,.card.nl .queue{max-width:calc(100% - 290px)}.card.nl .skip{margin-left:0}}
+@media(max-width:520px){.nala{width:84px;height:84px}}
 .turn{margin:14px 0 6px;color:var(--mute);font-weight:800;font-size:15px}
 .who{display:flex;align-items:center;gap:14px}
 .mag{width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 34px Fredoka;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 10px -4px rgba(0,0,0,.4)}
@@ -198,11 +207,13 @@ const SVG={
  vaisselle:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="4" width="22" height="24" rx="3"/><path d="M5 10h22"/><circle cx="10" cy="7" r=".8" fill="currentColor"/><circle cx="16" cy="19" r="5"/></svg>',
  linge:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M11 5l-7 4 3 6 3-1v13h12V14l3 1 3-6-7-4c-1 2-3 3-5 3s-4-1-5-3z"/></svg>',
  legumes:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L6 27l-1-1 13-15"/><path d="M18 11c1-4 4-6 8-6-1 3-2 5-5 6M20 13c3 0 6 1 7 4-4 1-6 0-8-2"/></svg>',
+ cage:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27V14a11 11 0 0122 0v13zM3 27h26M11 27V6.5M16 27V3M21 27V6.5"/></svg>',
  cam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 11h6l2-4h8l2 4h6v15H4z"/><circle cx="16" cy="18" r="5"/></svg>',
  check:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l6 6 12-13"/></svg>'
 };
-const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"}];
-const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes"};
+const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"},{id:"cage",name:"Cage à Nala"}];
+const tb=t=>String(t||"").startsWith("cage")?"cage":t;
+const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, compte double)"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -216,13 +227,13 @@ const since=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()
 
 /* ---------- vue Tâches ---------- */
 function turnOf(task){
-  const e=entries.find(x=>x.task===task);
+  const e=entries.find(x=>tb(x.task)===task);
   if(!e)return 0;
   const base=e.type==="skip"?kidIdx(e.expected):kidIdx(e.by);
   return ((base<0?-1:base)+1)%4;
 }
 function lastTxt(task){
-  const e=entries.find(x=>x.task===task);
+  const e=entries.find(x=>tb(x.task)===task);
   if(!e)return "Pas encore fait";
   const d=new Date(e.at),t=dkey(d)===dkey(new Date())?"aujourd'hui":fmtDay(d);
   return e.type==="skip"?`${esc(e.expected)} a passé son tour · ${t} à ${hm(e.at)}`:`Dernière fois : ${esc(e.by)}, ${t} à ${hm(e.at)}`;
@@ -232,9 +243,9 @@ function renderTasks(){
   $("rot").innerHTML=ROT.map(r=>{
     const k=turnOf(r.id);
     const q=[0,1,2,3].map(i=>{const j=(k+i)%4;return `<span class="${i?"":"now"}" style="${i?"":"color:"+COL[k]}">${i?"":"→ "}${KIDS[j]}</span>`}).join("");
-    return `<article class="card tc" style="background:${COL[k]}">
-      <span class="deco">${SVG[r.id]}</span>
-      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>
+    return `<article class="card tc${r.id==="cage"?" nl":""}" style="background:${COL[k]}">
+      ${r.id==="cage"?`<img class="nala" src="nala.jpg" alt="Nala">`:`<span class="deco">${SVG[r.id]}</span>`}
+      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>${r.id==="cage"?`<div class="dbl">Fait seul = compte double</div>`:""}
       <div class="turn">C'est le tour de</div>
       <div class="who"><span class="mag" style="color:${COL[k]}">${KIDS[k][0]}</span><span class="big">${KIDS[k]}</span></div>
       <div class="queue">${q}</div>
@@ -269,11 +280,13 @@ function drawSheet(){
    <img class="pv" src="${p.url}" alt="Photo de preuve">
    <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
    <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
+   ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>compte double</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>compte simple</small></button></div>`:""}
    <div class="note">${note}</div>
-   <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" style="background:${COL[p.by]}">${SVG.check} Valider</button></div>`;
+   <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${p.task==="cage"&&p.solo==null?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
 }
 $("sheet").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b||!pending)return;
+  if(b.dataset.solo){pending.solo=b.dataset.solo==="1";drawSheet();return}
   if(b.dataset.by){
     if(pending.task==="legumes")pending.exp=+b.dataset.by;
     pending.by=+b.dataset.by;drawSheet();return;
@@ -286,7 +299,7 @@ $("sheet").addEventListener("click",async ev=>{
       const {error}=await sb.storage.from("preuves").upload(path,blob,{contentType:"image/jpeg"});if(!error)photo=path;else console.warn(error)}}
     catch(e){console.warn(e)}
     const now=Date.now();
-    const doc={type:"done",task:p.task,by:KIDS[p.by],expected:KIDS[p.exp],at:now,day:dkey(new Date(now)),photo};
+    const doc={type:"done",task:p.task==="cage"&&p.solo?"cage-seul":p.task,by:KIDS[p.by],expected:KIDS[p.exp],at:now,day:dkey(new Date(now)),photo};
     const ok=await save(doc,`${KIDS[p.by]} : ${TNAME[p.task]} coché à ${hm(now)}${photo?"":" (sans photo)"}`);
     if(ok)closeSheet();else{b.disabled=false;b.textContent="Réessayer"}
   }
@@ -384,18 +397,19 @@ async function renderStats(){
     const mine=list.filter(x=>x.type==="done"&&x.by===n);
     const vegDays=new Set(mine.filter(x=>x.task==="legumes").map(x=>x.day));
     return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
+      cage:mine.filter(x=>x.task==="cage").length+2*mine.filter(x=>x.task==="cage-seul").length,
       legumes:vegDays.size,oubli:days.filter(d=>!vegDays.has(d)).length,
       saute:list.filter(x=>x.task!=="legumes"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
-  st.forEach(s=>s.total=s.vaisselle+s.linge+s.legumes);
+  st.forEach(s=>s.total=s.vaisselle+s.linge+s.cage+s.legumes);
   const worst=[...st].sort((a,b)=>b.saute-a.saute)[0];
   const max=Math.max(1,...st.map(s=>s.total));
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + jours de légumes).</p>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + jours de légumes). La cage faite seul compte double.</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${s.total}</span></div>`).join("")}</div>
-   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
-   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
+   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
    <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place.</p>`;
 }
 $("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
