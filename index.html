@@ -449,8 +449,7 @@ function renderHist(){
     const i=kidIdx(e.type==="skip"?e.expected:e.by);
     out+=`<div class="row">${e.photo?`<img data-p="${esc(e.photo)}" alt="Photo" data-z="${esc(e.photo)}">`:`<span class="ph">${e.type==="skip"?"":"sans photo"}</span>`}
      <div class="t"><b style="color:${COL[i]||"inherit"}">${esc(e.type==="skip"?e.expected:e.by)}</b> ${e.type==="skip"?'<span class="tag">tour sauté</span>':""}
-     <div>${TNAME[e.task]||esc(e.task)}${e.task==="autre"&&e.expected?" : "+esc(e.expected):""} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.task!=="autre"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div>
-     <button class="x" data-del="${esc(e.id)}" aria-label="Effacer">×</button></div>`;
+     <div>${TNAME[e.task]||esc(e.task)}${e.task==="autre"&&e.expected?" : "+esc(e.expected):""} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.task!=="autre"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div></div>`;
   }
   $("hist").innerHTML=out;
 }
