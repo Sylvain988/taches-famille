@@ -430,9 +430,9 @@ async function renderStats(){
     :"Personne n'a sauté son tour. Bravo !";
   $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + jours de légumes + autres tâches). La cage faite seul compte double, une autre tâche compte 0,5.</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
-   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Autres</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
-   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${fr(s.autre)}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
-   <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place.</p>`;
+   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Jours sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes} j</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
+   <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place. Les légumes n'ont pas de tour : chaque enfant doit les couper chaque jour, donc « Jours sans légumes » compte les jours où il ne l'a pas fait.</p>`;
 }
 $("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
 $("pm").onclick=()=>{mode="month";offset=0;$("pm").setAttribute("aria-pressed",true);$("pw").setAttribute("aria-pressed",false);renderStats()};
