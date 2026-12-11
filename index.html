@@ -145,6 +145,10 @@ td.bad{color:var(--bad);font-weight:800}
 .toast[hidden]{display:none}
 .toast button{background:var(--bg);color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font-weight:800}
 .empty{color:var(--mute);padding:20px 0}
+.kid.sm{min-height:112px;flex-direction:row;gap:12px;padding:12px}
+.kid.sm .tick{width:44px;height:44px;flex:none}.kid.sm .tick svg{width:26px;height:26px}
+.kid.sm .n{font-size:clamp(18px,2.4vw,24px)}.kid.sm>span:last-of-type{text-align:left}
+.cmt{width:100%;font:700 18px Nunito,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 4px}
 @media(prefers-reduced-motion:reduce){.btn,.kid{transition:none}}
 @media(max-width:520px){.bar{grid-template-columns:84px minmax(0,1fr) 36px}.mag{width:58px;height:58px;font-size:28px}th,td{padding:10px 6px;font-size:14px}}
 </style>
@@ -168,6 +172,9 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="rot" id="rot"></div>
     <h2>Couper les légumes · aujourd'hui</h2>
     <div class="veg" id="veg"></div>
+    <h2>Autres tâches · 0,5 point</h2>
+    <p class="sub">Un coup de main en plus, comme mettre le sèche-linge en route. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
+    <div class="veg" id="autre"></div>
   </section>
 
   <section id="v-stats" hidden>
@@ -208,18 +215,20 @@ const SVG={
  linge:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M11 5l-7 4 3 6 3-1v13h12V14l3 1 3-6-7-4c-1 2-3 3-5 3s-4-1-5-3z"/></svg>',
  legumes:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L6 27l-1-1 13-15"/><path d="M18 11c1-4 4-6 8-6-1 3-2 5-5 6M20 13c3 0 6 1 7 4-4 1-6 0-8-2"/></svg>',
  cage:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27V14a11 11 0 0122 0v13zM3 27h26M11 27V6.5M16 27V3M21 27V6.5"/></svg>',
+ plus:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M16 7v18M7 16h18"/></svg>',
  cam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 11h6l2-4h8l2 4h6v15H4z"/><circle cx="16" cy="18" r="5"/></svg>',
  check:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l6 6 12-13"/></svg>'
 };
 const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"},{id:"cage",name:"Cage à Nala"}];
 const tb=t=>String(t||"").startsWith("cage")?"cage":t;
-const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, compte double)"};
+const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",autre:"Autre tâche",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, compte double)"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+"h"+pad(d.getMinutes())};
 const fmtDay=d=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+const fr=n=>String(n).replace(".",",");
 const kidIdx=n=>KIDS.indexOf(n);
 
 let sb=null,urls={},entries=[],live=false,canWrite=true,pending=null,mode="week",offset=0,cache={},undoTimer=null;
@@ -256,6 +265,10 @@ function renderTasks(){
   const td=dkey(new Date());
   $("kids").innerHTML=KIDS.map((n,i)=>{const c=entries.filter(x=>x.type==="done"&&x.by===n&&x.day===td).length;
     return `<span><b style="background:${COL[i]}">${n[0]}</b>${n}${c?" · "+c+" ✓":""}</span>`}).join("");
+  $("autre").innerHTML=KIDS.map((n,i)=>{
+    const c=entries.filter(x=>x.task==="autre"&&x.by===n&&x.day===td&&x.type==="done").length;
+    return `<label class="kid sm" style="background:${COL[i]}"><span class="tick">${SVG.plus}</span><span><span class="n">${n}</span><br><span class="s">${c?c+" aujourd'hui":"Ajouter"}</span></span><input type="file" accept="image/*" capture="environment" data-task="autre" data-exp="${i}"></label>`;
+  }).join("");
   $("veg").innerHTML=KIDS.map((n,i)=>{
     const e=entries.find(x=>x.task==="legumes"&&x.by===n&&x.day===td&&x.type==="done");
     return e?`<div class="kid done" style="background:${COL[i]}">${e.photo?`<img data-p="${esc(e.photo)}" alt="" data-z="${esc(e.photo)}">`:""}<span class="tick" style="color:${COL[i]}">${SVG.check}</span><span class="n">${n}</span><span class="s">Fait à ${hm(e.at)}</span></div>`
@@ -274,21 +287,27 @@ function openSheet(task,exp,file){
   drawSheet();$("ov").hidden=false;
 }
 function drawSheet(){
-  const p=pending,rot=p.task!=="legumes";
+  const p=pending,rot=p.task!=="legumes"&&p.task!=="autre";
   const note=rot&&p.by!==p.exp?`C'était le tour de ${KIDS[p.exp]} : ce sera compté comme un tour sauté pour ${KIDS[p.exp]}.`:"";
   $("sheet").innerHTML=`<h3>${TNAME[p.task]}</h3>
    <img class="pv" src="${p.url}" alt="Photo de preuve">
    <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
    <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
    ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>compte double</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>compte simple</small></button></div>`:""}
+   ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off">`:""}
    <div class="note">${note}</div>
-   <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${p.task==="cage"&&p.solo==null?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
+   <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${(p.task==="cage"&&p.solo==null)||(p.task==="autre"&&!(p.note||"").trim())?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
 }
+$("sheet").addEventListener("input",ev=>{
+  if(ev.target.id!=="cmt"||!pending)return;
+  pending.note=ev.target.value;const ok=$("sOk"),on=!!pending.note.trim();
+  ok.disabled=!on;ok.style.background=on?COL[pending.by]:"var(--mute)";ok.style.opacity=on?1:.5;
+});
 $("sheet").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b||!pending)return;
   if(b.dataset.solo){pending.solo=b.dataset.solo==="1";drawSheet();return}
   if(b.dataset.by){
-    if(pending.task==="legumes")pending.exp=+b.dataset.by;
+    if(pending.task==="legumes"||pending.task==="autre")pending.exp=+b.dataset.by;
     pending.by=+b.dataset.by;drawSheet();return;
   }
   if(b.id==="sNo"){closeSheet();return}
@@ -299,7 +318,7 @@ $("sheet").addEventListener("click",async ev=>{
       const {error}=await sb.storage.from("preuves").upload(path,blob,{contentType:"image/jpeg"});if(!error)photo=path;else console.warn(error)}}
     catch(e){console.warn(e)}
     const now=Date.now();
-    const doc={type:"done",task:p.task==="cage"&&p.solo?"cage-seul":p.task,by:KIDS[p.by],expected:KIDS[p.exp],at:now,day:dkey(new Date(now)),photo};
+    const doc={type:"done",task:p.task==="cage"&&p.solo?"cage-seul":p.task,by:KIDS[p.by],expected:p.task==="autre"?(p.note||"").trim().slice(0,120):KIDS[p.exp],at:now,day:dkey(new Date(now)),photo};
     const ok=await save(doc,`${KIDS[p.by]} : ${TNAME[p.task]} coché à ${hm(now)}${photo?"":" (sans photo)"}`);
     if(ok)closeSheet();else{b.disabled=false;b.textContent="Réessayer"}
   }
@@ -397,19 +416,20 @@ async function renderStats(){
     const mine=list.filter(x=>x.type==="done"&&x.by===n);
     const vegDays=new Set(mine.filter(x=>x.task==="legumes").map(x=>x.day));
     return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
+      autre:mine.filter(x=>x.task==="autre").length*.5,
       cage:mine.filter(x=>x.task==="cage").length+2*mine.filter(x=>x.task==="cage-seul").length,
       legumes:vegDays.size,oubli:days.filter(d=>!vegDays.has(d)).length,
-      saute:list.filter(x=>x.task!=="legumes"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
-  st.forEach(s=>s.total=s.vaisselle+s.linge+s.cage+s.legumes);
+      saute:list.filter(x=>x.task!=="legumes"&&x.task!=="autre"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
+  st.forEach(s=>s.total=s.vaisselle+s.linge+s.cage+s.legumes+s.autre);
   const worst=[...st].sort((a,b)=>b.saute-a.saute)[0];
   const max=Math.max(1,...st.map(s=>s.total));
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + jours de légumes). La cage faite seul compte double.</p>
-   <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${s.total}</span></div>`).join("")}</div>
-   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
-   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + jours de légumes + autres tâches). La cage faite seul compte double, une autre tâche compte 0,5.</p>
+   <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
+   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Autres</th><th>Légumes</th><th>Tours sautés</th><th>Légumes oubliés</th></tr></thead>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${fr(s.autre)}</td><td>${s.legumes} j</td><td class="${s.saute?"bad":""}">${s.saute}</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td></tr>`).join("")}</tbody></table></div>
    <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place.</p>`;
 }
 $("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
@@ -427,7 +447,7 @@ function renderHist(){
     const i=kidIdx(e.type==="skip"?e.expected:e.by);
     out+=`<div class="row">${e.photo?`<img data-p="${esc(e.photo)}" alt="Photo" data-z="${esc(e.photo)}">`:`<span class="ph">${e.type==="skip"?"":"sans photo"}</span>`}
      <div class="t"><b style="color:${COL[i]||"inherit"}">${esc(e.type==="skip"?e.expected:e.by)}</b> ${e.type==="skip"?'<span class="tag">tour sauté</span>':""}
-     <div>${TNAME[e.task]||esc(e.task)} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div>
+     <div>${TNAME[e.task]||esc(e.task)}${e.task==="autre"&&e.expected?" : "+esc(e.expected):""} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.task!=="autre"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div>
      <button class="x" data-del="${esc(e.id)}" aria-label="Effacer">×</button></div>`;
   }
   $("hist").innerHTML=out;
