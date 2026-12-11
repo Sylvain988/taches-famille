@@ -148,6 +148,7 @@ td.bad{color:var(--bad);font-weight:800}
 .kid.sm{min-height:112px;flex-direction:row;gap:12px;padding:12px}
 .kid.sm .tick{width:44px;height:44px;flex:none}.kid.sm .tick svg{width:26px;height:26px}
 .kid.sm .n{font-size:clamp(18px,2.4vw,24px)}.kid.sm>span:last-of-type{text-align:left}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sug button{min-height:44px;padding:0 14px;border-radius:99px;background:var(--line);font-weight:800;font-size:15px}
 .cmt{width:100%;font:700 18px Nunito,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 4px}
 @media(prefers-reduced-motion:reduce){.btn,.kid{transition:none}}
 @media(max-width:520px){.bar{grid-template-columns:84px minmax(0,1fr) 36px}.mag{width:58px;height:58px;font-size:28px}th,td{padding:10px 6px;font-size:14px}}
@@ -173,7 +174,7 @@ td.bad{color:var(--bad);font-weight:800}
     <h2>Couper les légumes · aujourd'hui</h2>
     <div class="veg" id="veg"></div>
     <h2>Autres tâches · 0,5 point</h2>
-    <p class="sub">Un coup de main en plus, comme mettre le sèche-linge en route. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
+    <p class="sub">Un coup de main en plus, comme mettre le sèche-linge en route ou, pour Léonie, conduire ses frères et sœurs le week-end. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
     <div class="veg" id="autre"></div>
   </section>
 
@@ -294,7 +295,7 @@ function drawSheet(){
    <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
    <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
    ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>compte double</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>compte simple</small></button></div>`:""}
-   ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off">`:""}
+   ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off"><div class="sug">${["Mettre le sèche-linge en route","Conduire mes frères et sœurs"].map(t=>`<button data-sug="${t}">${t}</button>`).join("")}</div>`:""}
    <div class="note">${note}</div>
    <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${(p.task==="cage"&&p.solo==null)||(p.task==="autre"&&!(p.note||"").trim())?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
 }
@@ -305,6 +306,7 @@ $("sheet").addEventListener("input",ev=>{
 });
 $("sheet").addEventListener("click",async ev=>{
   const b=ev.target.closest("button");if(!b||!pending)return;
+  if(b.dataset.sug){pending.note=b.dataset.sug;drawSheet();return}
   if(b.dataset.solo){pending.solo=b.dataset.solo==="1";drawSheet();return}
   if(b.dataset.by){
     if(pending.task==="legumes"||pending.task==="autre")pending.exp=+b.dataset.by;
