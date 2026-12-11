@@ -171,7 +171,7 @@ td.bad{color:var(--bad);font-weight:800}
   <section id="v-taches">
     <h2>À tour de rôle</h2>
     <div class="rot" id="rot"></div>
-    <h2>Couper les légumes · aujourd'hui</h2>
+    <h2>Couper les légumes · ce week-end</h2>
     <div class="veg" id="veg"></div>
     <h2>Autres tâches · 0,5 point</h2>
     <p class="sub">Un coup de main en plus, comme mettre le sèche-linge en route ou, pour Léonie, conduire ses frères et sœurs le week-end. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
@@ -230,6 +230,7 @@ const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+"h"+pad(d.getMinutes())};
 const fmtDay=d=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const fr=n=>String(n).replace(".",",");
+const wkey=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)};
 const kidIdx=n=>KIDS.indexOf(n);
 
 let sb=null,urls={},entries=[],live=false,canWrite=true,pending=null,mode="week",offset=0,cache={},undoTimer=null;
@@ -271,8 +272,8 @@ function renderTasks(){
     return `<label class="kid sm" style="background:${COL[i]}"><span class="tick">${SVG.plus}</span><span><span class="n">${n}</span><br><span class="s">${c?c+" aujourd'hui":"Ajouter"}</span></span><input type="file" accept="image/*" capture="environment" data-task="autre" data-exp="${i}"></label>`;
   }).join("");
   $("veg").innerHTML=KIDS.map((n,i)=>{
-    const e=entries.find(x=>x.task==="legumes"&&x.by===n&&x.day===td&&x.type==="done");
-    return e?`<div class="kid done" style="background:${COL[i]}">${e.photo?`<img data-p="${esc(e.photo)}" alt="" data-z="${esc(e.photo)}">`:""}<span class="tick" style="color:${COL[i]}">${SVG.check}</span><span class="n">${n}</span><span class="s">Fait à ${hm(e.at)}</span></div>`
+    const e=entries.find(x=>x.task==="legumes"&&x.by===n&&wkey(x.at)===wkey(Date.now())&&x.type==="done");
+    return e?`<div class="kid done" style="background:${COL[i]}">${e.photo?`<img data-p="${esc(e.photo)}" alt="" data-z="${esc(e.photo)}">`:""}<span class="tick" style="color:${COL[i]}">${SVG.check}</span><span class="n">${n}</span><span class="s">Fait ${new Date(e.at).toLocaleDateString("fr-FR",{weekday:"long"})} à ${hm(e.at)}</span></div>`
     :`<label class="kid" style="background:${COL[i]}"><span class="tick">${SVG.legumes}</span><span class="n">${n}</span><span class="s">Toucher pour cocher</span><input type="file" accept="image/*" capture="environment" data-task="legumes" data-exp="${i}"></label>`;
   }).join("");
 }
@@ -412,15 +413,18 @@ async function renderStats(){
   const list=await periodEntries(p);
   const first=entries.length?Math.min(...entries.map(x=>x.at)):Date.now();
   const firstDay=new Date(first);firstDay.setHours(0,0,0,0);
-  const end=Math.min(p.e,new Date().setHours(0,0,0,0));
-  const days=[];for(let d=new Date(Math.max(p.s,firstDay.getTime()));d.getTime()<end;d.setDate(d.getDate()+1))days.push(dkey(d));
+  /* week-ends terminés de la période : un par dimanche déjà passé, repéré par le lundi de sa semaine */
+  const today0=new Date().setHours(0,0,0,0);
+  const wends=[];for(let d=new Date(p.s);d.getTime()<p.e;d.setDate(d.getDate()+1))if(d.getDay()===0&&d.getTime()<today0&&d.getTime()>=firstDay.getTime())wends.push(wkey(d.getTime()));
+  const seen=new Set(),all=[...list,...entries].filter(x=>!seen.has(x.id)&&seen.add(x.id));
   const st=KIDS.map(n=>{
     const mine=list.filter(x=>x.type==="done"&&x.by===n);
-    const vegDays=new Set(mine.filter(x=>x.task==="legumes").map(x=>x.day));
+    const vegW=new Set(mine.filter(x=>x.task==="legumes").map(x=>wkey(x.at)));
+    const vegAll=new Set(all.filter(x=>x.type==="done"&&x.by===n&&x.task==="legumes").map(x=>wkey(x.at)));
     return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
       autre:mine.filter(x=>x.task==="autre").length*.5,
       cage:mine.filter(x=>x.task==="cage").length+2*mine.filter(x=>x.task==="cage-seul").length,
-      legumes:vegDays.size,oubli:days.filter(d=>!vegDays.has(d)).length,
+      legumes:vegW.size,oubli:wends.filter(w=>!vegAll.has(w)).length,
       saute:list.filter(x=>x.task!=="legumes"&&x.task!=="autre"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
   st.forEach(s=>s.total=s.vaisselle+s.linge+s.cage+s.legumes+s.autre);
   const worst=[...st].sort((a,b)=>b.saute-a.saute)[0];
@@ -428,11 +432,11 @@ async function renderStats(){
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + jours de légumes + autres tâches). La cage faite seul compte double, une autre tâche compte 0,5.</p>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage faite seul compte double, une autre tâche compte 0,5.</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
-   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Jours sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
-   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes} j</td><td class="${s.oubli?"bad":""}">${s.oubli} j</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
-   <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place. Les légumes n'ont pas de tour : chaque enfant doit les couper chaque jour, donc « Jours sans légumes » compte les jours où il ne l'a pas fait.</p>`;
+   <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Week-ends sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes}</td><td class="${s.oubli?"bad":""}">${s.oubli}</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
+   <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place. Les légumes n'ont pas de tour : chaque enfant doit les couper une fois par week-end. « Week-ends sans légumes » compte les week-ends terminés où il ne l'a pas fait.</p>`;
 }
 $("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
 $("pm").onclick=()=>{mode="month";offset=0;$("pm").setAttribute("aria-pressed",true);$("pw").setAttribute("aria-pressed",false);renderStats()};
