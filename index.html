@@ -222,7 +222,7 @@ const SVG={
 };
 const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"},{id:"cage",name:"Cage à Nala"}];
 const tb=t=>String(t||"").startsWith("cage")?"cage":t;
-const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",autre:"Autre tâche",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, compte double)"};
+const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",autre:"Autre tâche",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, 3 points)"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -256,7 +256,7 @@ function renderTasks(){
     const q=[0,1,2,3].map(i=>{const j=(k+i)%4;return `<span class="${i?"":"now"}" style="${i?"":"color:"+COL[k]}">${i?"":"→ "}${KIDS[j]}</span>`}).join("");
     return `<article class="card tc${r.id==="cage"?" nl":""}" style="background:${COL[k]}">
       ${r.id==="cage"?`<img class="nala" src="nala.jpg" alt="Nala">`:`<span class="deco">${SVG[r.id]}</span>`}
-      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>${r.id==="cage"?`<div class="dbl">Fait seul = compte double</div>`:""}
+      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>${r.id==="cage"?`<div class="dbl">Seul = 3 points · avec aide = 1,5</div>`:""}
       <div class="turn">C'est le tour de</div>
       <div class="who"><span class="mag" style="color:${COL[k]}">${KIDS[k][0]}</span><span class="big">${KIDS[k]}</span></div>
       <div class="queue">${q}</div>
@@ -295,7 +295,7 @@ function drawSheet(){
    <img class="pv" src="${p.url}" alt="Photo de preuve">
    <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
    <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
-   ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>compte double</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>compte simple</small></button></div>`:""}
+   ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>3 points</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>1,5 point</small></button></div>`:""}
    ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off"><div class="sug">${["Mettre le sèche-linge en route","Conduire mes frères et sœurs"].map(t=>`<button data-sug="${t}">${t}</button>`).join("")}</div>`:""}
    <div class="note">${note}</div>
    <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${(p.task==="cage"&&p.solo==null)||(p.task==="autre"&&!(p.note||"").trim())?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
@@ -423,7 +423,7 @@ async function renderStats(){
     const vegAll=new Set(all.filter(x=>x.type==="done"&&x.by===n&&x.task==="legumes").map(x=>wkey(x.at)));
     return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
       autre:mine.filter(x=>x.task==="autre").length*.5,
-      cage:mine.filter(x=>x.task==="cage").length+2*mine.filter(x=>x.task==="cage-seul").length,
+      cage:1.5*mine.filter(x=>x.task==="cage").length+3*mine.filter(x=>x.task==="cage-seul").length,
       legumes:vegW.size,oubli:wends.filter(w=>!vegAll.has(w)).length,
       saute:list.filter(x=>x.task!=="legumes"&&x.task!=="autre"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
   st.forEach(s=>s.total=s.vaisselle+s.linge+s.cage+s.legumes+s.autre);
@@ -432,10 +432,10 @@ async function renderStats(){
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage faite seul compte double, une autre tâche compte 0,5.</p>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage à Nala vaut 3 points faite seul et 1,5 avec de l'aide, une autre tâche vaut 0,5.</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
    <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Week-ends sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
-   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${s.cage}</td><td>${s.legumes}</td><td class="${s.oubli?"bad":""}">${s.oubli}</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
+   <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${fr(s.cage)}</td><td>${s.legumes}</td><td class="${s.oubli?"bad":""}">${s.oubli}</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
    <p class="sub" style="margin-top:12px">Un tour sauté est compté quand l'enfant passe son tour, ou quand quelqu'un d'autre fait la tâche à sa place. Les légumes n'ont pas de tour : chaque enfant doit les couper une fois par week-end. « Week-ends sans légumes » compte les week-ends terminés où il ne l'a pas fait.</p>`;
 }
 $("pw").onclick=()=>{mode="week";offset=0;$("pw").setAttribute("aria-pressed",true);$("pm").setAttribute("aria-pressed",false);renderStats()};
