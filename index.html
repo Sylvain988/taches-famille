@@ -357,7 +357,8 @@ document.addEventListener("click",ev=>{
   const z=ev.target.closest("[data-z]");
   if(z){$("zoom").innerHTML=`<img class="big-img" data-p="${esc(z.dataset.z)}" alt="Photo de preuve">`;hydrate();$("zoom").hidden=false;return}
   const t=ev.target.closest(".tab");if(t){view=t.dataset.v==="historique"?"hist":t.dataset.v;route();return}
-  const x=ev.target.closest("[data-del]");if(x){askDelete(x.dataset.del)}
+  const x=ev.target.closest("[data-del]");if(x){if(parent)askDelete(x.dataset.del);return}
+  if(ev.target.id==="pmode")askParent();
 });
 $("zoom").addEventListener("click",()=>{$("zoom").hidden=true});
 
@@ -378,14 +379,34 @@ function toast(msg,id){
 }
 async function del(id){
   const e=entries.find(x=>x.id===id);
-  const {error}=await sb.from("log").delete().eq("id",id);
+  const {data,error}=await sb.from("log").delete().eq("id",id).select("id");
   if(error){toast("Impossible d'effacer, réessaie.");return}
-  if(e&&e.photo)sb.storage.from("preuves").remove([e.photo]).catch(()=>{});
+  if(!data||!data.length){
+    /* suppression verrouillée côté base : on enregistre une annulation qui masque la ligne partout */
+    if(!e){toast("Impossible d'effacer, réessaie.");return}
+    const a=await sb.from("log").insert({type:"skip",task:"annule",by:null,expected:id,at:e.at+1,day:e.day,photo:null});
+    if(a.error){toast("Impossible d'effacer, réessaie.");return}
+  }else if(e&&e.photo)sb.storage.from("preuves").remove([e.photo]).catch(()=>{});
   entries=entries.filter(x=>x.id!==id);cache={};renderAll()
+}
+/* mode parent : seul un parent, avec son code, peut retirer une ligne */
+let parent=false;
+const PSALT="288dfc2fb442f965",PHASH="afc9e4b17ec8cbcfb115ba785e2f89a7cef04499fc11b1e51d777ce5a20c2678";
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function askParent(){
+  if(parent){parent=false;renderHist();hydrate();return}
+  $("sheet").innerHTML=`<h3>Mode parent</h3><p>Entre le code parent pour pouvoir retirer une ligne de l'historique.</p>
+   <input class="cmt" id="pcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code parent"><div class="note" id="pnote"></div>
+   <div class="acts"><button class="btn no" id="pNo">Annuler</button><button class="btn" id="pOk" style="background:var(--ink);color:var(--bg)">Entrer</button></div>`;
+  $("ov").hidden=false;$("pNo").onclick=()=>{$("ov").hidden=true};
+  $("pOk").onclick=async()=>{
+    if(await sha(PSALT+$("pcode").value.trim())===PHASH){parent=true;$("ov").hidden=true;renderHist();hydrate();toast("Mode parent activé : touche × pour retirer une ligne.")}
+    else $("pnote").textContent="Code incorrect.";
+  };
 }
 function askDelete(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
-  $("sheet").innerHTML=`<h3>Effacer cette ligne ?</h3><p>${esc(e.type==="skip"?e.expected+" a passé son tour":e.by+" · "+TNAME[e.task])}, ${esc(fmtDay(new Date(e.at)))} à ${hm(e.at)}.</p>
+  $("sheet").innerHTML=`<h3>Retirer cette ligne ?</h3><p>${esc(e.type==="skip"?e.expected+" a passé son tour":e.by+" · "+TNAME[e.task])}, ${esc(fmtDay(new Date(e.at)))} à ${hm(e.at)}.</p>
    <div class="acts"><button class="btn no" id="dNo">Garder</button><button class="btn" id="dOk" style="background:var(--bad)">Effacer</button></div>`;
   $("ov").hidden=false;$("dNo").onclick=()=>{$("ov").hidden=true};
   $("dOk").onclick=async()=>{$("ov").hidden=true;await del(id)};
@@ -406,7 +427,7 @@ async function periodEntries(p){
   const k=p.s+"-"+p.e;if(cache[k])return cache[k];
   if(!sb)return [];
   const {data,error}=await sb.from("log").select("*").gte("at",p.s).lt("at",p.e).order("at",{ascending:false}).limit(2000);
-  if(error)return [];cache[k]=data;return data
+  if(error)return [];cache[k]=clean(data);return cache[k]
 }
 async function renderStats(){
   const p=period();$("per").textContent=p.label;$("next").disabled=offset>=0;$("next").style.opacity=offset>=0?.35:1;
@@ -453,9 +474,9 @@ function renderHist(){
     const i=kidIdx(e.type==="skip"?e.expected:e.by);
     out+=`<div class="row">${e.photo?`<img data-p="${esc(e.photo)}" alt="Photo" data-z="${esc(e.photo)}">`:`<span class="ph">${e.type==="skip"?"":"sans photo"}</span>`}
      <div class="t"><b style="color:${COL[i]||"inherit"}">${esc(e.type==="skip"?e.expected:e.by)}</b> ${e.type==="skip"?'<span class="tag">tour sauté</span>':""}
-     <div>${TNAME[e.task]||esc(e.task)}${e.task==="autre"&&e.expected?" : "+esc(e.expected):""} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.task!=="autre"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div></div>`;
+     <div>${TNAME[e.task]||esc(e.task)}${e.task==="autre"&&e.expected?" : "+esc(e.expected):""} · ${hm(e.at)}${e.type==="done"&&e.task!=="legumes"&&e.task!=="autre"&&e.expected&&e.expected!==e.by?" · à la place de "+esc(e.expected):""}</div></div>${parent?`<button class="x" data-del="${esc(e.id)}" aria-label="Retirer cette ligne">×</button>`:""}</div>`;
   }
-  $("hist").innerHTML=out;
+  $("hist").innerHTML=out+`<p style="text-align:center;margin-top:26px"><button class="skip" id="pmode" style="display:inline-block">${parent?"Quitter le mode parent":"Mode parent"}</button></p>`;
 }
 
 /* ---------- navigation ---------- */
@@ -487,10 +508,11 @@ function config(){
   if(u&&k){try{localStorage.setItem("famcfg",JSON.stringify({u,k}))}catch(e){}return {u,k}}
   try{return JSON.parse(localStorage.getItem("famcfg")||"null")}catch(e){return null}
 }
+const clean=rows=>{const dead=new Set(rows.filter(x=>x.task==="annule").map(x=>x.expected));return rows.filter(x=>x.task!=="annule"&&!dead.has(x.id))};
 async function load(){
   const {data,error}=await sb.from("log").select("*").gte("at",since()).order("at",{ascending:false}).limit(1000);
   if(error){setSync(false,"Hors ligne");banner("Les données ne sont pas joignables pour l'instant. Détail : "+(error.code||"")+" "+(error.message||""));return}
-  entries=data;live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();
+  entries=clean(data);live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();
 }
 let reloadT=null;const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(load,300)};
 (()=>{
