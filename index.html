@@ -162,7 +162,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="today" id="today"></div>
     <div class="kids" id="kids"></div>
     <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
-    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 2</div>
+    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 3</div>
   </div>
   <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
 </div></header>
@@ -257,7 +257,7 @@ function renderTasks(){
     const k=turnOf(r.id);
     const q=[0,1,2,3].map(i=>{const j=(k+i)%4;return `<span class="${i?"":"now"}" style="${i?"":"color:"+COL[k]}">${i?"":"→ "}${KIDS[j]}</span>`}).join("");
     return `<article class="card tc${r.id==="cage"?" nl":""}" style="background:${COL[k]}">
-      ${r.id==="cage"?`<img class="nala" src="nala.jpg" alt="Nala">`:`<span class="deco">${SVG[r.id]}</span>`}
+      <img class="nala" src="${r.id==="cage"?"nala":r.id}.jpg" alt="">
       <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>${r.id==="cage"?`<div class="dbl">Seul = 3 points · avec aide = 1,5</div>`:""}
       <div class="turn">C'est le tour de</div>
       <div class="who"><span class="mag" style="color:${COL[k]}">${KIDS[k][0]}</span><span class="big">${KIDS[k]}</span></div>
