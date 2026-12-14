@@ -175,6 +175,13 @@ td.bad{color:var(--bad);font-weight:800}
 .rw-next{font-size:14px;font-weight:800;color:var(--mute);margin:8px 0 12px}
 .rw-meta{display:grid;gap:2px;font-size:15px}
 .rw-meta b{font-family:Fredoka;font-size:17px}
+.bar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.bz{background:var(--card);border-radius:22px;padding:16px;display:flex;gap:14px;align-items:flex-start;border-left:10px solid var(--bc);box-shadow:0 2px 0 var(--line)}
+.bn{flex:none;width:86px;height:86px;border-radius:50%;background:var(--bc);color:#fff;display:grid;place-content:center;text-align:center;font:700 34px/1 Fredoka;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.bn small{display:block;font:800 13px Nunito;margin-top:2px}
+.bz ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;padding-top:6px}
+.bz li{font:600 18px/1.2 Fredoka}
+.bz li span{display:block;font:700 14px Nunito;color:var(--mute)}
 .rw-pay{margin-top:14px;min-height:60px;font-size:20px;background:#12824f}
 @media(prefers-reduced-motion:reduce){.bill,.coin{animation:none;top:auto;bottom:calc(var(--r)*1px + 40px)}}
 @media(prefers-reduced-motion:reduce){.btn,.kid{transition:none}}
@@ -189,7 +196,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="today" id="today"></div>
     <div class="kids" id="kids"></div>
     <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
-    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 4</div>
+    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 5</div>
   </div>
   <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
 </div></header>
@@ -201,8 +208,8 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="rot" id="rot"></div>
     <h2>Couper les légumes · ce week-end</h2>
     <div class="veg" id="veg"></div>
-    <h2>Autres tâches · 0,5 point</h2>
-    <p class="sub">Un coup de main en plus, comme mettre le sèche-linge en route ou, pour Léonie, conduire ses frères et sœurs le week-end. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
+    <h2>Autres tâches</h2>
+    <p class="sub">Un coup de main en plus vaut 0,5 point, comme mettre le sèche-linge en route. Quand Léonie conduit ses frères et sœurs le week-end, un aller-retour vaut 1,5 point. Touche ton prénom, prends la photo et écris ce que tu as fait.</p>
     <div class="veg" id="autre"></div>
   </section>
 
@@ -216,7 +223,13 @@ td.bad{color:var(--bad);font-weight:800}
       </div>
     </div>
     <div class="rw-grid" id="rw"></div>
-    <p class="sub" style="margin-top:16px">Barème : lave-vaisselle 1 point, linge 1 point, légumes du week-end 1 point, cage à Nala 3 points seul ou 1,5 avec de l'aide, autre tâche 0,5 point.</p>
+    <h2>Le barème des points</h2>
+    <div class="bar-grid">
+      <div class="bz" style="--bc:#8a94a6"><div class="bn">0,5<small>point</small></div><ul><li>Autre tâche<span>ex. mettre le sèche-linge en route</span></li></ul></div>
+      <div class="bz" style="--bc:#2f6fed"><div class="bn">1<small>point</small></div><ul><li>Lave-vaisselle</li><li>Plier le linge</li><li>Couper les légumes<span>une fois par week-end</span></li></ul></div>
+      <div class="bz" style="--bc:#e8930c"><div class="bn">1,5<small>point</small></div><ul><li>Cage à Nala<span>avec de l'aide</span></li><li>Conduite du week-end<span>Léonie conduit ses frères et sœurs, aller-retour</span></li></ul></div>
+      <div class="bz" style="--bc:#12824f"><div class="bn">3<small>points</small></div><ul><li>Cage à Nala<span>tout seul</span></li></ul></div>
+    </div>
     <p style="text-align:center"><button class="pill pmodeb">Mode parent</button></p>
   </section>
 
@@ -275,6 +288,7 @@ const hm=t=>{const d=new Date(t);return pad(d.getHours())+"h"+pad(d.getMinutes()
 const fmtDay=d=>d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 const fr=n=>String(n).replace(".",",");
 const wkey=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return dkey(d)};
+const DRIVE="Conduire mes frères et sœurs",autrePts=x=>x.expected===DRIVE?1.5:.5;
 const kidIdx=n=>KIDS.indexOf(n);
 
 let sb=null,urls={},entries=[],live=false,canWrite=true,pending=null,mode="week",offset=0,cache={},undoTimer=null;
@@ -340,7 +354,7 @@ function drawSheet(){
    <div style="margin-top:14px;font-weight:800">Qui l'a fait ?</div>
    <div class="pick">${KIDS.map((n,i)=>`<button data-by="${i}" aria-pressed="${i===p.by}" style="${i===p.by?"background:"+COL[i]+";":""}">${n}</button>`).join("")}</div>
    ${p.task==="cage"?`<div style="font-weight:800">${KIDS[p.by]} a nettoyé la cage…</div><div class="solo"><button data-solo="1" aria-pressed="${p.solo===true}">Tout seul<small>3 points</small></button><button data-solo="0" aria-pressed="${p.solo===false}">Avec de l'aide<small>1,5 point</small></button></div>`:""}
-   ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off"><div class="sug">${["Mettre le sèche-linge en route","Conduire mes frères et sœurs"].map(t=>`<button data-sug="${t}">${t}</button>`).join("")}</div>`:""}
+   ${p.task==="autre"?`<div style="font-weight:800">Qu'est-ce que tu as fait ?</div><input class="cmt" id="cmt" type="text" maxlength="120" placeholder="Ex. : mettre le sèche-linge en route" value="${esc(p.note||"")}" autocomplete="off"><div class="sug">${[["Mettre le sèche-linge en route","0,5 point"],[DRIVE,"aller-retour, 1,5 point"]].map(t=>`<button data-sug="${t[0]}">${t[0]} · ${t[1]}</button>`).join("")}</div>`:""}
    <div class="note">${note}</div>
    <div class="acts"><button class="btn no" id="sNo">Annuler</button><button class="btn" id="sOk" ${(p.task==="cage"&&p.solo==null)||(p.task==="autre"&&!(p.note||"").trim())?"disabled style=\"background:var(--mute);opacity:.5\"":`style="background:${COL[p.by]}"`}>${SVG.check} Valider</button></div>`;
 }
@@ -441,7 +455,7 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 const setPM=()=>document.querySelectorAll(".pmodeb").forEach(b=>b.textContent=parent?"Quitter le mode parent":"Mode parent");
 /* ---------- récompenses : 5 $ tous les 20 points ---------- */
 let allRows=null;
-const STEP=20,PRIZE=5,PTS={vaisselle:1,linge:1,cage:1.5,"cage-seul":3,autre:.5};
+const STEP=20,PRIZE=5,PTS={vaisselle:1,linge:1,cage:1.5,"cage-seul":3};
 async function fetchAll(){
   let out=[];
   for(let from=0;;from+=1000){
@@ -457,7 +471,7 @@ function tally(){
       if(x.by!==n)continue;
       if(x.task==="paiement"){paid+=Number(x.expected)||0;continue}
       if(x.type!=="done")continue;
-      if(x.task==="legumes")weeks.add(wkey(x.at));else pts+=PTS[x.task]||0;
+      if(x.task==="legumes")weeks.add(wkey(x.at));else pts+=x.task==="autre"?autrePts(x):PTS[x.task]||0;
     }
     pts+=weeks.size;
     const earned=Math.floor(pts/STEP)*PRIZE;
@@ -540,7 +554,7 @@ async function renderStats(){
     const vegW=new Set(mine.filter(x=>x.task==="legumes").map(x=>wkey(x.at)));
     const vegAll=new Set(all.filter(x=>x.type==="done"&&x.by===n&&x.task==="legumes").map(x=>wkey(x.at)));
     return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
-      autre:mine.filter(x=>x.task==="autre").length*.5,
+      autre:mine.filter(x=>x.task==="autre").reduce((a,x)=>a+autrePts(x),0),
       cage:1.5*mine.filter(x=>x.task==="cage").length+3*mine.filter(x=>x.task==="cage-seul").length,
       legumes:vegW.size,oubli:wends.filter(w=>!vegAll.has(w)).length,
       saute:list.filter(x=>x.task!=="legumes"&&x.task!=="autre"&&x.expected===n&&(x.type==="skip"||x.by!==n)).length}});
@@ -550,7 +564,7 @@ async function renderStats(){
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage à Nala vaut 3 points faite seul et 1,5 avec de l'aide, une autre tâche vaut 0,5.</p>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage à Nala vaut 3 points faite seul et 1,5 avec de l'aide, une autre tâche vaut 0,5 et une conduite du week-end (aller-retour) vaut 1,5.</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
    <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Week-ends sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
    <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${fr(s.cage)}</td><td>${s.legumes}</td><td class="${s.oubli?"bad":""}">${s.oubli}</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
