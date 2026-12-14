@@ -99,8 +99,8 @@ h2{font-size:26px;margin:26px 0 12px}
 .kid.done{filter:saturate(.9)}
 .kid.done .tick{background:#fff}
 .kid img{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #fff}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
-.tab{flex:1;max-width:220px;min-height:56px;border-radius:16px;font-size:18px;font-weight:600;color:var(--mute)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tab{flex:1;max-width:220px;min-height:56px;border-radius:16px;padding:0 2px;font-size:clamp(12.5px,3.4vw,18px);font-weight:600;color:var(--mute)}
 .tab[aria-current=true]{background:var(--ink);color:var(--bg)}
 section[hidden]{display:none}
 .seg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -150,6 +150,33 @@ td.bad{color:var(--bad);font-weight:800}
 .kid.sm .n{font-size:clamp(18px,2.4vw,24px)}.kid.sm>span:last-of-type{text-align:left}
 .sug{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sug button{min-height:44px;padding:0 14px;border-radius:99px;background:var(--line);font-weight:800;font-size:15px}
 .cmt{width:100%;font:700 18px Nunito,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0 4px}
+.rw-hero{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(120% 120% at 20% 0,#1fae6b 0,#0d7a48 50%,#075233 100%);color:#fff;margin-top:8px;min-height:230px;display:grid;align-items:center}
+.rw-in{position:relative;z-index:1;padding:28px clamp(18px,4vw,40px)}
+.rw-k{font:600 17px Fredoka;color:#ffe27a}
+.rw-t{font:700 clamp(34px,6.4vw,62px)/1 Fredoka;margin:6px 0 10px;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+.rw-s{max-width:520px;font-weight:700;opacity:.95}
+.bills{position:absolute;inset:0}
+.bill,.coin{position:absolute;top:-70px;display:grid;place-items:center;font:700 20px Fredoka;animation:fall linear infinite;opacity:.55}
+.bill{width:64px;height:34px;border-radius:6px;background:#bff0cf;color:#0d7a48;border:3px solid #0d7a48;box-shadow:inset 0 0 0 3px #bff0cf,inset 0 0 0 5px #0d7a48}
+.coin{width:38px;height:38px;border-radius:50%;background:#ffd84a;color:#9a6a00;border:3px solid #e0a800}
+@keyframes fall{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(340px) rotate(calc(var(--r) + 200deg))}}
+.rw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:22px}
+.rw-card{position:relative;background:var(--card);border-radius:24px;padding:18px;border-top:10px solid var(--kc);box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35)}
+.rw-card.win{box-shadow:0 0 0 4px #ffd84a,0 16px 34px -16px rgba(224,168,0,.8)}
+.ribbon{position:absolute;right:12px;top:-22px;display:flex;align-items:center;gap:6px;background:#ffd84a;color:#6b4a00;border-radius:99px;padding:5px 14px 5px 8px;font:700 15px Fredoka;letter-spacing:.04em;box-shadow:0 4px 0 #e0a800}
+.ribbon svg{width:24px;height:24px}
+.rw-name{display:flex;align-items:center;gap:10px;font:700 24px Fredoka}
+.rw-name .mag{width:44px;height:44px;font-size:22px}
+.rw-pot{margin:14px 0 10px;background:linear-gradient(135deg,#0f8a52,#075233);color:#fff;border-radius:18px;padding:12px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.rw-pot small{font-weight:800;color:#ffe27a}
+.rw-pot b{font:700 clamp(38px,7vw,52px)/1 Fredoka;white-space:nowrap}
+.rw-bar{height:18px;border-radius:99px;background:var(--line);overflow:hidden}
+.rw-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd84a,#ffb300)}
+.rw-next{font-size:14px;font-weight:800;color:var(--mute);margin:8px 0 12px}
+.rw-meta{display:grid;gap:2px;font-size:15px}
+.rw-meta b{font-family:Fredoka;font-size:17px}
+.rw-pay{margin-top:14px;min-height:60px;font-size:20px;background:#12824f}
+@media(prefers-reduced-motion:reduce){.bill,.coin{animation:none;top:auto;bottom:calc(var(--r)*1px + 40px)}}
 @media(prefers-reduced-motion:reduce){.btn,.kid{transition:none}}
 @media(max-width:520px){.bar{grid-template-columns:84px minmax(0,1fr) 36px}.mag{width:58px;height:58px;font-size:28px}th,td{padding:10px 6px;font-size:14px}}
 </style>
@@ -162,7 +189,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="today" id="today"></div>
     <div class="kids" id="kids"></div>
     <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
-    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 3</div>
+    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 4</div>
   </div>
   <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
 </div></header>
@@ -179,6 +206,20 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="veg" id="autre"></div>
   </section>
 
+  <section id="v-recomp" hidden>
+    <div class="rw-hero">
+      <div class="bills" id="bills" aria-hidden="true"></div>
+      <div class="rw-in">
+        <div class="rw-k">La page des récompenses</div>
+        <div class="rw-t">5 $ tous les 20 points</div>
+        <div class="rw-s">Chaque tâche rapporte des points. À chaque palier de 20 points, 5 $ tombent dans ta cagnotte.</div>
+      </div>
+    </div>
+    <div class="rw-grid" id="rw"></div>
+    <p class="sub" style="margin-top:16px">Barème : lave-vaisselle 1 point, linge 1 point, légumes du week-end 1 point, cage à Nala 3 points seul ou 1,5 avec de l'aide, autre tâche 0,5 point.</p>
+    <p style="text-align:center"><button class="pill pmodeb">Mode parent</button></p>
+  </section>
+
   <section id="v-stats" hidden>
     <h2>Statistiques</h2>
     <div class="seg">
@@ -193,14 +234,15 @@ td.bad{color:var(--bad);font-weight:800}
 
   <section id="v-hist" hidden>
     <h2>Historique et photos</h2>
-    <button class="pill" id="pmode" style="margin-bottom:6px">Mode parent</button>
+    <button class="pill pmodeb" style="margin-bottom:6px">Mode parent</button>
     <div id="hist"></div>
   </section>
 </div>
 
 <nav class="tabs">
   <button class="tab" data-v="taches" aria-current="true">Tâches</button>
-  <button class="tab" data-v="stats">Statistiques</button>
+  <button class="tab" data-v="recomp">Récompenses</button>
+  <button class="tab" data-v="stats">Stats</button>
   <button class="tab" data-v="historique">Historique</button>
 </nav>
 
@@ -360,7 +402,8 @@ document.addEventListener("click",ev=>{
   if(z){$("zoom").innerHTML=`<img class="big-img" data-p="${esc(z.dataset.z)}" alt="Photo de preuve">`;hydrate();$("zoom").hidden=false;return}
   const t=ev.target.closest(".tab");if(t){view=t.dataset.v==="historique"?"hist":t.dataset.v;route();return}
   const x=ev.target.closest("[data-del]");if(x){if(parent)askDelete(x.dataset.del);return}
-  if(ev.target.id==="pmode")askParent();
+  if(ev.target.closest(".pmodeb")){askParent();return}
+  const pay=ev.target.closest("[data-pay]");if(pay&&parent)askPay(+pay.dataset.pay,+pay.dataset.amt);
 });
 $("zoom").addEventListener("click",()=>{$("zoom").hidden=true});
 
@@ -372,7 +415,7 @@ async function save(doc,msg){
   if(res.error){toast("Échec de l'enregistrement, vérifie internet et réessaie.");return false}
   const id=res.data.id;
   if(!entries.some(x=>x.id===id)){entries.unshift({...doc,id});renderAll()}
-  toast(msg,id);return true;
+  toast(msg,id);fetchAll();return true;
 }
 function toast(msg,id){
   $("tmsg").textContent=msg;$("tundo").hidden=!id;$("toast").hidden=false;
@@ -389,26 +432,78 @@ async function del(id){
     const a=await sb.from("log").insert({type:"skip",task:"annule",by:null,expected:id,at:e.at+1,day:e.day,photo:null});
     if(a.error){toast("Impossible d'effacer, réessaie.");return}
   }else if(e&&e.photo)sb.storage.from("preuves").remove([e.photo]).catch(()=>{});
-  entries=entries.filter(x=>x.id!==id);cache={};renderAll()
+  entries=entries.filter(x=>x.id!==id);cache={};renderAll();fetchAll()
 }
 /* mode parent : seul un parent, avec son code, peut retirer une ligne */
 let parent=false;
 const PSALT="288dfc2fb442f965",PHASH="afc9e4b17ec8cbcfb115ba785e2f89a7cef04499fc11b1e51d777ce5a20c2678";
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const setPM=()=>document.querySelectorAll(".pmodeb").forEach(b=>b.textContent=parent?"Quitter le mode parent":"Mode parent");
+/* ---------- récompenses : 5 $ tous les 20 points ---------- */
+let allRows=null;
+const STEP=20,PRIZE=5,PTS={vaisselle:1,linge:1,cage:1.5,"cage-seul":3,autre:.5};
+async function fetchAll(){
+  let out=[];
+  for(let from=0;;from+=1000){
+    const {data,error}=await sb.from("log").select("id,type,task,by,expected,at").order("at",{ascending:true}).range(from,from+999);
+    if(error)return;out=out.concat(data);if(data.length<1000)break;
+  }
+  allRows=clean(out);renderRewards();
+}
+function tally(){
+  return KIDS.map(n=>{
+    let pts=0,paid=0;const weeks=new Set();
+    for(const x of allRows||[]){
+      if(x.by!==n)continue;
+      if(x.task==="paiement"){paid+=Number(x.expected)||0;continue}
+      if(x.type!=="done")continue;
+      if(x.task==="legumes")weeks.add(wkey(x.at));else pts+=PTS[x.task]||0;
+    }
+    pts+=weeks.size;
+    const earned=Math.floor(pts/STEP)*PRIZE;
+    return {n,pts,earned,paid,pot:Math.max(0,earned-paid),into:pts%STEP};
+  });
+}
+const TROPHY='<svg viewBox="0 0 48 48" fill="currentColor"><path d="M14 6h20v12a10 10 0 01-20 0z"/><path d="M14 10H7v4a7 7 0 007 7M34 10h7v4a7 7 0 01-7 7" fill="none" stroke="currentColor" stroke-width="4"/><path d="M21 27h6v8h-6zM15 35h18v6H15z"/></svg>';
+function renderRewards(){
+  const box=$("rw");if(!box)return;
+  if(!allRows){box.innerHTML=`<p class="empty">Calcul des points…</p>`;return}
+  const t=tally(),best=Math.max(...t.map(x=>x.pts));
+  box.innerHTML=t.map((x,i)=>{
+    const win=best>0&&x.pts===best;
+    return `<article class="rw-card${win?" win":""}" style="--kc:${COL[i]}">
+      ${win?`<div class="ribbon">${TROPHY}<span>WINNER</span></div>`:""}
+      <div class="rw-name"><span class="mag" style="background:${COL[i]}">${x.n[0]}</span>${x.n}</div>
+      <div class="rw-pot"><small>Cagnotte</small><b>${x.pot} $</b></div>
+      <div class="rw-bar"><i style="width:${x.into/STEP*100}%"></i></div>
+      <div class="rw-next">${fr(x.into)} / ${STEP} points · encore ${fr(STEP-x.into)} pour gagner ${PRIZE} $</div>
+      <div class="rw-meta"><span><b>${fr(x.pts)}</b> points en tout</span><span><b>${x.earned} $</b> gagnés</span><span><b>${x.paid} $</b> déjà donnés</span></div>
+      ${parent&&x.pot>0?`<button class="btn rw-pay" data-pay="${i}" data-amt="${x.pot}">J'ai donné ${x.pot} $</button>`:""}
+    </article>`}).join("");
+}
+function askPay(k,amt){
+  $("sheet").innerHTML=`<h3>Tu as donné ${amt} $ à ${KIDS[k]} ?</h3><p>Sa cagnotte repassera à 0 $. Ses points et son historique sont conservés, et les prochains 5 $ arrivent au palier suivant.</p>
+   <div class="acts"><button class="btn no" id="yNo">Non</button><button class="btn" id="yOk" style="background:#12824f">Oui, c'est donné</button></div>`;
+  $("ov").hidden=false;$("yNo").onclick=()=>{$("ov").hidden=true};
+  $("yOk").onclick=async()=>{const now=Date.now();$("yOk").disabled=true;
+    const ok=await save({type:"skip",task:"paiement",by:KIDS[k],expected:String(amt),at:now,day:dkey(new Date(now)),photo:null},`${amt} $ donnés à ${KIDS[k]}`);
+    if(ok){$("ov").hidden=true;fetchAll()}};
+}
+(()=>{const b=$("bills");let h="";for(let i=0;i<22;i++){const coin=i%3===2;h+=`<span class="${coin?"coin":"bill"}" style="left:${(i*37+11)%100}%;animation-delay:-${(i*1.7)%9}s;animation-duration:${7+(i*3)%6}s;--r:${(i*47)%60-30}deg">$</span>`}b.innerHTML=h})();
 function askParent(){
-  if(parent){parent=false;$("pmode").textContent="Mode parent";renderHist();hydrate();return}
+  if(parent){parent=false;setPM();renderHist();renderRewards();hydrate();return}
   $("sheet").innerHTML=`<h3>Mode parent</h3><p>Entre le code parent pour pouvoir retirer une ligne de l'historique.</p>
    <input class="cmt" id="pcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Code parent"><div class="note" id="pnote"></div>
    <div class="acts"><button class="btn no" id="pNo">Annuler</button><button class="btn" id="pOk" style="background:var(--ink);color:var(--bg)">Entrer</button></div>`;
   $("ov").hidden=false;$("pNo").onclick=()=>{$("ov").hidden=true};
   $("pOk").onclick=async()=>{
-    if(await sha(PSALT+$("pcode").value.trim())===PHASH){parent=true;$("pmode").textContent="Quitter le mode parent";$("ov").hidden=true;renderHist();hydrate();toast("Mode parent activé : touche × pour retirer une ligne.")}
+    if(await sha(PSALT+$("pcode").value.trim())===PHASH){parent=true;setPM();$("ov").hidden=true;renderHist();renderRewards();hydrate();toast("Mode parent activé.")}
     else $("pnote").textContent="Code incorrect.";
   };
 }
 function askDelete(id){
   const e=entries.find(x=>x.id===id);if(!e)return;
-  $("sheet").innerHTML=`<h3>Retirer cette ligne ?</h3><p>${esc(e.type==="skip"?e.expected+" a passé son tour":e.by+" · "+TNAME[e.task])}, ${esc(fmtDay(new Date(e.at)))} à ${hm(e.at)}.</p>
+  $("sheet").innerHTML=`<h3>Retirer cette ligne ?</h3><p>${esc(e.task==="paiement"?e.expected+" $ donnés à "+e.by:e.type==="skip"?e.expected+" a passé son tour":e.by+" · "+TNAME[e.task])}, ${esc(fmtDay(new Date(e.at)))} à ${hm(e.at)}.</p>
    <div class="acts"><button class="btn no" id="dNo">Garder</button><button class="btn" id="dOk" style="background:var(--bad)">Effacer</button></div>`;
   $("ov").hidden=false;$("dNo").onclick=()=>{$("ov").hidden=true};
   $("dOk").onclick=async()=>{$("ov").hidden=true;await del(id)};
@@ -473,6 +568,7 @@ function renderHist(){
   for(const e of entries.slice(0,300)){
     const d=new Date(e.at),k=dkey(d);
     if(k!==cur){cur=k;out+=`<div class="day">${esc(fmtDay(d))}</div>`}
+    if(e.task==="paiement"){out+=`<div class="row"><span class="ph" style="background:#12824f;color:#fff;font:700 22px Fredoka">$</span><div class="t"><b style="color:${COL[kidIdx(e.by)]||"inherit"}">${esc(e.by)}</b><div>Récompense donnée : ${esc(e.expected)} $ · ${hm(e.at)}</div></div>${parent?`<button class="x" data-del="${esc(e.id)}" aria-label="Retirer cette ligne">×</button>`:""}</div>`;continue}
     const i=kidIdx(e.type==="skip"?e.expected:e.by);
     out+=`<div class="row">${e.photo?`<img data-p="${esc(e.photo)}" alt="Photo" data-z="${esc(e.photo)}">`:`<span class="ph">${e.type==="skip"?"":"sans photo"}</span>`}
      <div class="t"><b style="color:${COL[i]||"inherit"}">${esc(e.type==="skip"?e.expected:e.by)}</b> ${e.type==="skip"?'<span class="tag">tour sauté</span>':""}
@@ -485,11 +581,11 @@ function renderHist(){
 let view="taches";
 function route(){
   const v=view;
-  ["taches","stats","hist"].forEach(x=>$("v-"+x).hidden=x!==v);
+  ["taches","recomp","stats","hist"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",(t.dataset.v==="historique"?"hist":t.dataset.v)===v));
-  if(v==="stats")renderStats();scrollTo(0,0);
+  if(v==="stats")renderStats();if(v==="recomp")renderRewards();scrollTo(0,0);
 }
-function renderAll(){renderTasks();renderHist();if(!$("v-stats").hidden)renderStats();hydrate()}
+function renderAll(){renderTasks();renderHist();if(!$("v-stats").hidden)renderStats();renderRewards();hydrate()}
 /* photos privées : liens signés temporaires */
 async function hydrate(){
   const imgs=[...document.querySelectorAll("img[data-p]")];
@@ -514,7 +610,7 @@ const clean=rows=>{const dead=new Set(rows.filter(x=>x.task==="annule").map(x=>x
 async function load(){
   const {data,error}=await sb.from("log").select("*").gte("at",since()).order("at",{ascending:false}).limit(1000);
   if(error){setSync(false,"Hors ligne");banner("Les données ne sont pas joignables pour l'instant. Détail : "+(error.code||"")+" "+(error.message||""));return}
-  entries=clean(data);live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();
+  entries=clean(data);live=true;banner("");setSync(true,"Synchronisé");cache={};renderAll();fetchAll();
 }
 let reloadT=null;const soon=()=>{clearTimeout(reloadT);reloadT=setTimeout(load,300)};
 (()=>{
