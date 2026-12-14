@@ -66,7 +66,8 @@ h2{font-size:26px;margin:26px 0 12px}
 .card.tc .deco{position:absolute;right:-30px;top:-30px;width:150px;height:150px;opacity:.12;color:#fff}
 .card.tc .deco svg{width:100%;height:100%}
 .nala{position:absolute;right:14px;top:14px;width:104px;height:104px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.6);transform:rotate(4deg)}
-.dbl{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.22);font-weight:800;font-size:14px}
+.card.tc .head{padding-right:112px;min-height:46px}.card.tc .dbl{max-width:calc(100% - 112px)}
+.dbl{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:16px;line-height:1.3;background:rgba(255,255,255,.22);font-weight:800;font-size:14px}
 .solo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
 .solo button{border-radius:16px;min-height:64px;font:700 17px/1.15 Fredoka;background:var(--line);color:var(--ink);padding:6px}
 .solo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -196,7 +197,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="today" id="today"></div>
     <div class="kids" id="kids"></div>
     <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
-    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 6</div>
+    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 7</div>
   </div>
   <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
 </div></header>
@@ -226,9 +227,9 @@ td.bad{color:var(--bad);font-weight:800}
     <h2>Le barème des points</h2>
     <div class="bar-grid">
       <div class="bz" style="--bc:#8a94a6"><div class="bn">0,5<small>point</small></div><ul><li>Autre tâche<span>ex. mettre le sèche-linge en route</span></li></ul></div>
-      <div class="bz" style="--bc:#2f6fed"><div class="bn">1<small>point</small></div><ul><li>Lave-vaisselle</li><li>Plier le linge</li><li>Couper les légumes<span>une fois par week-end</span></li><li>Conduite du week-end<span>Léonie, aller simple</span></li></ul></div>
+      <div class="bz" style="--bc:#2f6fed"><div class="bn">1<small>point</small></div><ul><li>Lave-vaisselle<span>le vider, puis le remplir avec la vaisselle sale qui est au-dessus</span></li><li>Couper les légumes<span>une fois par week-end</span></li><li>Conduite du week-end<span>Léonie, aller simple</span></li></ul></div>
       <div class="bz" style="--bc:#e8930c"><div class="bn">1,5<small>point</small></div><ul><li>Cage à Nala<span>avec de l'aide</span></li></ul></div>
-      <div class="bz" style="--bc:#7c5cd6"><div class="bn">2<small>points</small></div><ul><li>Conduite du week-end<span>Léonie, aller-retour</span></li></ul></div>
+      <div class="bz" style="--bc:#7c5cd6"><div class="bn">2<small>points</small></div><ul><li>Plier et ranger le linge</li><li>Conduite du week-end<span>Léonie, aller-retour</span></li></ul></div>
       <div class="bz" style="--bc:#12824f"><div class="bn">3<small>points</small></div><ul><li>Cage à Nala<span>tout seul</span></li></ul></div>
     </div>
     <p style="text-align:center"><button class="pill pmodeb">Mode parent</button></p>
@@ -278,9 +279,9 @@ const SVG={
  cam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 11h6l2-4h8l2 4h6v15H4z"/><circle cx="16" cy="18" r="5"/></svg>',
  check:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l6 6 12-13"/></svg>'
 };
-const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier le linge"},{id:"cage",name:"Cage à Nala"}];
+const ROT=[{id:"vaisselle",name:"Lave-vaisselle"},{id:"linge",name:"Plier et ranger le linge"},{id:"cage",name:"Cage à Nala"}];
 const tb=t=>String(t||"").startsWith("cage")?"cage":t;
-const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier le linge",legumes:"Couper les légumes",autre:"Autre tâche",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, 3 points)"};
+const TNAME={vaisselle:"Lave-vaisselle",linge:"Plier et ranger le linge",legumes:"Couper les légumes",autre:"Autre tâche",cage:"Cage à Nala","cage-seul":"Cage à Nala (seul, 3 points)"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -315,7 +316,7 @@ function renderTasks(){
     const q=[0,1,2,3].map(i=>{const j=(k+i)%4;return `<span class="${i?"":"now"}" style="${i?"":"color:"+COL[k]}">${i?"":"→ "}${KIDS[j]}</span>`}).join("");
     return `<article class="card tc${r.id==="cage"?" nl":""}" style="background:${COL[k]}">
       <img class="nala" src="${r.id==="cage"?"nala":r.id}.jpg" alt="">
-      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div>${r.id==="cage"?`<div class="dbl">Seul = 3 points · avec aide = 1,5</div>`:""}
+      <div class="head"><span class="ico">${SVG[r.id]}</span>${r.name}</div><div class="dbl">${{cage:"Seul = 3 points · avec aide = 1,5",vaisselle:"Le vider, puis le remplir avec la vaisselle sale qui est au-dessus · 1 point",linge:"2 points"}[r.id]}</div>
       <div class="turn">C'est le tour de</div>
       <div class="who"><span class="mag" style="color:${COL[k]}">${KIDS[k][0]}</span><span class="big">${KIDS[k]}</span></div>
       <div class="queue">${q}</div>
@@ -456,7 +457,7 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 const setPM=()=>document.querySelectorAll(".pmodeb").forEach(b=>b.textContent=parent?"Quitter le mode parent":"Mode parent");
 /* ---------- récompenses : 5 $ tous les 20 points ---------- */
 let allRows=null;
-const STEP=20,PRIZE=5,PTS={vaisselle:1,linge:1,cage:1.5,"cage-seul":3};
+const STEP=20,PRIZE=5,PTS={vaisselle:1,linge:2,cage:1.5,"cage-seul":3};
 async function fetchAll(){
   let out=[];
   for(let from=0;;from+=1000){
@@ -554,7 +555,7 @@ async function renderStats(){
     const mine=list.filter(x=>x.type==="done"&&x.by===n);
     const vegW=new Set(mine.filter(x=>x.task==="legumes").map(x=>wkey(x.at)));
     const vegAll=new Set(all.filter(x=>x.type==="done"&&x.by===n&&x.task==="legumes").map(x=>wkey(x.at)));
-    return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:mine.filter(x=>x.task==="linge").length,
+    return {n,vaisselle:mine.filter(x=>x.task==="vaisselle").length,linge:2*mine.filter(x=>x.task==="linge").length,
       autre:mine.filter(x=>x.task==="autre").reduce((a,x)=>a+autrePts(x),0),
       cage:1.5*mine.filter(x=>x.task==="cage").length+3*mine.filter(x=>x.task==="cage-seul").length,
       legumes:vegW.size,oubli:wends.filter(w=>!vegAll.has(w)).length,
@@ -565,7 +566,7 @@ async function renderStats(){
   const find=!list.length?"Rien d'enregistré sur cette période."
     :worst.saute?`${worst.n} a sauté ${worst.saute} tour${worst.saute>1?"s":""}${st.filter(s=>s.saute===worst.saute).length>1?", à égalité avec "+st.filter(s=>s.saute===worst.saute&&s!==worst).map(s=>s.n).join(" et "):""}.`
     :"Personne n'a sauté son tour. Bravo !";
-  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Tâches faites par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). La cage à Nala vaut 3 points faite seul et 1,5 avec de l'aide, une autre tâche vaut 0,5 et une conduite du week-end vaut 1 (aller) ou 2 (aller-retour).</p>
+  $("statsBody").innerHTML=`<p class="find">${esc(find)}</p><p class="sub">Points gagnés par enfant (lave-vaisselle + linge + cage à Nala + légumes du week-end + autres tâches). Le linge vaut 2 points, la cage à Nala vaut 3 points faite seul et 1,5 avec de l'aide, une autre tâche vaut 0,5 et une conduite du week-end vaut 1 (aller) ou 2 (aller-retour).</p>
    <div class="bars">${st.map((s,i)=>`<div class="bar"><span><i class="dot" style="background:${COL[i]}"></i>${s.n}</span><span class="tr"><b style="width:${s.total/max*100}%;background:${COL[i]}"></b></span><span class="v">${fr(s.total)}</span></div>`).join("")}</div>
    <div style="overflow-x:auto"><table><thead><tr><th>Enfant</th><th>Vaisselle</th><th>Linge</th><th>Cage Nala</th><th>Légumes</th><th>Week-ends sans légumes</th><th>Autres</th><th>Tours sautés</th></tr></thead>
    <tbody>${st.map((s,i)=>`<tr><td><i class="dot" style="background:${COL[i]}"></i>${s.n}</td><td>${s.vaisselle}</td><td>${s.linge}</td><td>${fr(s.cage)}</td><td>${s.legumes}</td><td class="${s.oubli?"bad":""}">${s.oubli}</td><td>${fr(s.autre)}</td><td class="${s.saute?"bad":""}">${s.saute}</td></tr>`).join("")}</tbody></table></div>
