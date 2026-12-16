@@ -197,7 +197,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div class="today" id="today"></div>
     <div class="kids" id="kids"></div>
     <div class="sync" id="sync"><i></i><span>Connexion…</span></div>
-    <div class="sync" style="opacity:.6;margin-top:4px">Version du 13 décembre, n° 8</div>
+    <div class="sync" style="opacity:.6;margin-top:4px">Version du 16 décembre, n° 9</div>
   </div>
   <div class="photo"><img class="fam" id="fam" alt="Photo de la famille"><label class="famadd" id="famadd" hidden>Toucher ici pour ajouter la photo de famille<input type="file" accept="image/*" id="famin"></label><span class="pin"></span></div>
 </div></header>
@@ -471,7 +471,22 @@ async function fetchAll(){
     const {data,error}=await sb.from("log").select("id,type,task,by,expected,at").order("at",{ascending:true}).range(from,from+999);
     if(error)return;out=out.concat(data);if(data.length<1000)break;
   }
-  allRows=clean(out);renderRewards();
+  allRows=clean(out);renderRewards();publish();
+}
+/* ---------- résumé public pour le widget : prénoms, tours, points. Aucune photo, aucune clé. ---------- */
+let lastPub=null;
+async function publish(){
+  if(!sb||!live||!allRows)return;
+  const wk=wkey(Date.now());
+  const etat={v:1,tours:{vaisselle:KIDS[turnOf("vaisselle")],linge:KIDS[turnOf("linge")],cage:KIDS[turnOf("cage")]},semaine:wk,
+    legumes:KIDS.filter(n=>allRows.some(x=>x.by===n&&x.type==="done"&&x.task==="legumes"&&wkey(x.at)===wk)),
+    enfants:tally().map(x=>({n:x.n,pts:x.pts,pot:x.pot}))};
+  const key=JSON.stringify(etat);
+  if(key===lastPub)return;
+  try{if(localStorage.getItem("wpub")===key){lastPub=key;return}}catch(e){}
+  etat.maj=Date.now();
+  const {error}=await sb.storage.from("widget").upload("etat.json",new Blob([JSON.stringify(etat)],{type:"application/json"}),{contentType:"application/json",upsert:true,cacheControl:"30"});
+  if(!error){lastPub=key;try{localStorage.setItem("wpub",key)}catch(e){}}
 }
 function tally(){
   return KIDS.map(n=>{
